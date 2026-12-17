@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="description" content="لوحة تحكم الأدمن لمكتبة التحرير القبطي - El ta7rrer Coptic" />
+  <meta name="theme-color" content="#5A1424" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235A1424'/%3E%3Cpath fill='%23DBB74E' d='M29 8h6v16h16v6H35v26h-6V30H13v-6h16V8z'/%3E%3C/svg%3E" />
+  <title>El ta7rrer Coptic | لوحة تحكم الأدمن</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo, Amiri & Noto Sans Coptic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&family=Noto+Sans+Coptic&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Firebase Realtime Database Compat SDK v10.12.2 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <!-- Tailwind Custom Coptic Royal Theme -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: {
+              950: '#350B15',
+              900: '#5A1424',
+              800: '#701A2E',
+              700: '#8A233B'
+            },
+            gold: {
+              600: '#9F7C1D',
+              500: '#C59B27',
+              400: '#DBB74E',
+              100: '#F9F2DD'
+            },
+            parchment: {
+              50: '#FAF6EE',
+              100: '#F2EBD9',
+              200: '#E5DAC0'
+            },
+            ink: '#2B1B17'
+          },
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            liturgical: ['Amiri', 'serif'],
+            coptic: ['"Noto Sans Coptic"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF6EE;
+      color: #2B1B17;
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-coptic-text {
+      font-family: 'Noto Sans Coptic', serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .font-arabic-liturgical {
+      font-family: 'Amiri', serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EBD9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C59B27;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5A1424;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold-400 selection:text-burgundy-950">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 left-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== 1. PASSWORD LOCK SCREEN ==================== -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-burgundy-950 via-burgundy-900 to-burgundy-800">
+    <div class="w-full max-w-md bg-parchment-50 rounded-3xl shadow-2xl border-2 border-gold-500 overflow-hidden">
+      <div class="bg-burgundy-900 text-white p-6 text-center border-b-2 border-gold-500">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-burgundy-950 border-2 border-gold-500 flex items-center justify-center shadow-inner">
+          <svg class="w-9 h-9 text-gold-400" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+            <path d="M29 4h6v18h18v6H35v32h-6V28H11v-6h18V4z"/>
+            <circle cx="32" cy="25" r="3.5" fill="#FAF6EE"/>
+            <circle cx="20" cy="14" r="2.2"/>
+            <circle cx="44" cy="14" r="2.2"/>
+            <circle cx="20" cy="36" r="2.2"/>
+            <circle cx="44" cy="36" r="2.2"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold text-gold-400">El ta7rrer Coptic</h1>
+        <p class="text-xs text-parchment-200 mt-1">لوحة تحكم الأدمن • مكتبة التحرير القبطي</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-5">
+        <div class="bg-gold-100 border border-gold-500/40 rounded-2xl p-3 text-center">
+          <p class="text-xs font-bold text-burgundy-900">أدخل كلمة المرور للوصول إلى إدارة المحتوى</p>
+          <p class="text-[11px] text-ink/70 mt-0.5">كلمة المرور الافتراضية: <span class="font-mono font-bold text-burgundy-900 bg-white px-2 py-0.5 rounded">1234</span></p>
+        </div>
+
+        <div class="space-y-2">
+          <label for="login-password" class="block text-xs font-bold text-burgundy-900">كلمة المرور</label>
+          <div class="relative">
+            <input type="password" id="login-password" required autofocus placeholder="••••" class="w-full bg-white border-2 border-parchment-200 focus:border-gold-500 rounded-xl px-4 py-3 text-center text-xl font-bold tracking-widest text-ink focus:outline-none transition" />
+            <i data-lucide="lock" class="w-4 h-4 text-gold-600 absolute right-3.5 top-4"></i>
+          </div>
+          <p id="login-error" class="hidden text-xs font-bold text-red-700 text-center">كلمة المرور غير صحيحة، يرجى المحاولة مرة أخرى.</p>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <i data-lucide="unlock" class="w-4 h-4 text-gold-400"></i>
+          <span>دخول لوحة التحكم</span>
+        </button>
+
+        <div class="pt-3 border-t border-parchment-200 text-center">
+          <a href="./index.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-burgundy-900 hover:text-gold-600 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>العودة إلى تطبيق المستخدم (index.html)</span>
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 2. TOP BAR ==================== -->
+  <header id="app-header" class="hidden bg-gradient-to-l from-burgundy-950 via-burgundy-900 to-burgundy-800 text-white border-b-4 border-gold-500 sticky top-0 z-40 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-burgundy-950 border-2 border-gold-500 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-6 h-6 text-gold-400" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+            <path d="M29 4h6v18h18v6H35v32h-6V28H11v-6h18V4z"/>
+            <circle cx="32" cy="25" r="3.5" fill="#FAF6EE"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="admin-brand-name" class="text-lg sm:text-xl font-extrabold text-gold-400">El ta7rrer Coptic</h1>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-burgundy-950">الأدمن</span>
+          </div>
+          <p id="admin-brand-subtitle" class="text-[11px] text-parchment-200">مكتبة التحرير القبطي • إدارة المحتوى والمزامنة السحابية</p>
+        </div>
+      </div>
+
+      <!-- Status & Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Install Web App (PWA) Button -->
+        <button type="button" onclick="installWebApp()" id="btn-install-pwa" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>تنزيل كتطبيق ويب</span>
+        </button>
+
+        <!-- Cloud Status Badge -->
+        <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/40">
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+          <span id="cloud-status-text">جاري الاتصال</span>
+        </span>
+
+        <!-- Cloud Settings Button -->
+        <button type="button" onclick="openCloudModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 border border-white/15 transition">
+          <i data-lucide="settings" class="w-3.5 h-3.5 text-gold-400"></i>
+          <span>إعدادات السحابة</span>
+        </button>
+
+        <!-- Open User App -->
+        <a href="./index.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-burgundy-950 text-xs font-bold flex items-center gap-1.5 shadow transition">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>فتح تطبيق المستخدم</span>
+        </a>
+
+        <!-- Logout -->
+        <button type="button" onclick="logoutAdmin()" title="قفل اللوحة" class="px-3 py-1.5 rounded-xl bg-red-700/80 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>خروج</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-burgundy-950/90 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto no-scrollbar gap-2 py-2.5 text-xs sm:text-sm font-bold">
+        <button type="button" onclick="switchTab('bible')" id="tab-bible" class="admin-tab px-4 py-2 rounded-xl bg-gold-500 text-burgundy-950 flex items-center gap-2 whitespace-nowrap transition shadow">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i>
+          <span>الكتاب المقدس</span>
+        </button>
+        <button type="button" onclick="switchTab('psalmody')" id="tab-psalmody" class="admin-tab px-4 py-2 rounded-xl text-parchment-100 hover:bg-white/10 flex items-center gap-2 whitespace-nowrap transition">
+          <i data-lucide="music" class="w-4 h-4 text-gold-400"></i>
+          <span>الأبصالمودية والألحان</span>
+        </button>
+        <button type="button" onclick="switchTab('books')" id="tab-books" class="admin-tab px-4 py-2 rounded-xl text-parchment-100 hover:bg-white/10 flex items-center gap-2 whitespace-nowrap transition">
+          <i data-lucide="library" class="w-4 h-4 text-gold-400"></i>
+          <span>مكتبة الكتب والآباء</span>
+        </button>
+        <button type="button" onclick="switchTab('gallery')" id="tab-gallery" class="admin-tab px-4 py-2 rounded-xl text-parchment-100 hover:bg-white/10 flex items-center gap-2 whitespace-nowrap transition">
+          <i data-lucide="image" class="w-4 h-4 text-gold-400"></i>
+          <span>معرض الصور والأيقونات</span>
+        </button>
+        <button type="button" onclick="switchTab('settings')" id="tab-settings" class="admin-tab px-4 py-2 rounded-xl text-parchment-100 hover:bg-white/10 flex items-center gap-2 whitespace-nowrap transition">
+          <i data-lucide="sliders" class="w-4 h-4 text-gold-400"></i>
+          <span>الإعدادات والنسخ الاحتياطي</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== 3. MAIN WORKSPACE ==================== -->
+  <main id="app-main" class="hidden flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 space-y-6">
+
+    <!-- Permission Denied Banner (shown automatically when Firebase Rules block access) -->
+    <div id="permission-alert-banner" class="hidden bg-red-50 border-2 border-red-400 rounded-2xl p-4 sm:p-5 text-red-950 shadow-sm space-y-2">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="shield-alert" class="w-6 h-6 text-red-700 shrink-0"></i>
+          <div>
+            <h3 class="font-extrabold text-sm sm:text-base text-red-900">تنبيه صلاحيات قاعدة البيانات (permission_denied)</h3>
+            <p class="text-xs text-red-800 mt-0.5">قاعدة البيانات في Firebase ترفض الوصول حالياً بسبب إعدادات <strong>Rules</strong>. افتح Firebase Console ← Realtime Database ← Rules واجعل القراءة والكتابة مسموحة (أو استخدم زر "إعدادات السحابة" لنسخ القواعد).</p>
+          </div>
+        </div>
+        <button type="button" onclick="openCloudModal()" class="px-3 py-1.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shrink-0">
+          عرض القواعد
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Stats Bar -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-parchment-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-stone-500 font-bold">الكتاب المقدس</p>
+          <p id="stat-bible" class="text-2xl font-extrabold text-burgundy-900 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-gold-100 text-burgundy-900 flex items-center justify-center">
+          <i data-lucide="book-open-check" class="w-5 h-5 text-gold-600"></i>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-parchment-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-stone-500 font-bold">الأبصالمودية والألحان</p>
+          <p id="stat-psalmody" class="text-2xl font-extrabold text-burgundy-900 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-gold-100 text-burgundy-900 flex items-center justify-center">
+          <i data-lucide="music" class="w-5 h-5 text-gold-600"></i>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-parchment-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-stone-500 font-bold">مكتبة الكتب</p>
+          <p id="stat-books" class="text-2xl font-extrabold text-burgundy-900 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-gold-100 text-burgundy-900 flex items-center justify-center">
+          <i data-lucide="library" class="w-5 h-5 text-gold-600"></i>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-parchment-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-stone-500 font-bold">معرض الصور</p>
+          <p id="stat-gallery" class="text-2xl font-extrabold text-burgundy-900 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-gold-100 text-burgundy-900 flex items-center justify-center">
+          <i data-lucide="image" class="w-5 h-5 text-gold-600"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: BIBLE (الكتاب المقدس) ==================== -->
+    <section id="sec-bible" class="space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-parchment-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 id="bible-form-title" class="text-lg font-extrabold text-burgundy-900 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-gold-500"></i>
+            <span>إضافة أصحاح / نص جديد في الكتاب المقدس</span>
+          </h2>
+          <button type="button" onclick="resetBibleForm()" class="text-xs font-bold text-stone-500 hover:text-burgundy-900">تفريغ الحقول</button>
+        </div>
+
+        <form onsubmit="saveBibleItem(event)" class="space-y-4">
+          <input type="hidden" id="bible-edit-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="bible-testament" class="block text-xs font-bold text-burgundy-900 mb-1">العهد *</label>
+              <select id="bible-testament" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+                <option value="old">العهد القديم</option>
+                <option value="new">العهد الجديد</option>
+              </select>
+            </div>
+            <div>
+              <label for="bible-book" class="block text-xs font-bold text-burgundy-900 mb-1">اسم السفر *</label>
+              <input type="text" id="bible-book" required placeholder="مثال: إنجيل يوحنا / سفر المزامير" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label for="bible-chapter" class="block text-xs font-bold text-burgundy-900 mb-1">الأصحاح *</label>
+              <input type="text" id="bible-chapter" required placeholder="مثال: الأصحاح الأول" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="bible-audio" class="block text-xs font-bold text-burgundy-900 mb-1">رابط صوتي للتلاوة (اختياري - MP3)</label>
+            <input type="url" id="bible-audio" placeholder="https://example.com/chapter.mp3" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="bible-text" class="block text-xs font-bold text-burgundy-900 mb-1">النص / الآيات (ضع كل آية في سطر مستقل) *</label>
+            <textarea id="bible-text" rows="6" required placeholder="1 فِي الْبَدْءِ كَانَ الْكَلِمَةُ...&#10;2 هذَا كَانَ فِي الْبَدْءِ عِنْدَ اللهِ..." class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl p-3 text-sm font-arabic-liturgical leading-relaxed focus:outline-none"></textarea>
+          </div>
+
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 text-white font-bold text-sm shadow transition inline-flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4 text-gold-400"></i>
+            <span>حفظ ومزامنة مع السحابة</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Bible List -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-parchment-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-extrabold text-burgundy-900">الأسفار والأصحاحات المحفوظة</h3>
+          <div class="relative w-full sm:w-64">
+            <input type="text" id="bible-search" oninput="renderBibleList()" placeholder="بحث في الكتاب المقدس..." class="w-full bg-parchment-50 border border-parchment-200 rounded-xl px-3.5 py-2 pr-9 text-xs focus:outline-none focus:border-gold-500" />
+            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute right-3 top-2.5"></i>
+          </div>
+        </div>
+        <div id="bible-list" class="divide-y divide-parchment-200"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PSALMODY & HYMNS (الأبصالمودية والألحان) ==================== -->
+    <section id="sec-psalmody" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-parchment-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 id="hymn-form-title" class="text-lg font-extrabold text-burgundy-900 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-gold-500"></i>
+            <span>إضافة لحن أو إبصالية جديدة (عربي | قبطي معرب | قبطي)</span>
+          </h2>
+          <button type="button" onclick="resetHymnForm()" class="text-xs font-bold text-stone-500 hover:text-burgundy-900">تفريغ الحقول</button>
+        </div>
+
+        <form onsubmit="saveHymnItem(event)" class="space-y-4">
+          <input type="hidden" id="hymn-edit-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="hymn-title" class="block text-xs font-bold text-burgundy-900 mb-1">عنوان اللحن / الإبصالية *</label>
+              <input type="text" id="hymn-title" required placeholder="مثال: لحن إفلوجيمينوس / الهوس الأول" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label for="hymn-occasion" class="block text-xs font-bold text-burgundy-900 mb-1">المناسبة / التصنيف *</label>
+              <input type="text" id="hymn-occasion" list="occasions-list" required placeholder="مثال: سنوي، كيهكي، الصوم الكبير" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+              <datalist id="occasions-list">
+                <option value="سنوي"></option>
+                <option value="كيهكي"></option>
+                <option value="الصوم الكبير"></option>
+                <option value="أسبوع الآلام"></option>
+                <option value="القيامة"></option>
+                <option value="الأعياد السيدية"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label for="hymn-ar" class="block text-xs font-bold text-burgundy-900 mb-1">1. النص العربي *</label>
+              <textarea id="hymn-ar" rows="5" required placeholder="اكتب النص العربي..." class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl p-3 text-sm font-arabic-liturgical leading-relaxed focus:outline-none"></textarea>
+            </div>
+            <div>
+              <label for="hymn-coptic-ar" class="block text-xs font-bold text-gold-600 mb-1">2. النص القبطي المعرب *</label>
+              <textarea id="hymn-coptic-ar" rows="5" required placeholder="اكتب النطق القبطي بحروف عربية..." class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl p-3 text-sm font-arabic-liturgical leading-relaxed focus:outline-none"></textarea>
+            </div>
+            <div>
+              <label for="hymn-coptic" class="block text-xs font-bold text-burgundy-900 mb-1">3. النص القبطي (Coptic)</label>
+              <textarea id="hymn-coptic" rows="5" dir="ltr" placeholder="Ⲉⲩⲗⲟⲅⲏⲙⲉⲛⲟⲥ..." class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl p-3 text-sm font-coptic-text leading-relaxed focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <label for="hymn-audio" class="block text-xs font-bold text-burgundy-900 mb-1">رابط الصوت (MP3 / رابط مباشر - اختياري)</label>
+            <input type="url" id="hymn-audio" placeholder="https://example.com/hymn.mp3" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+          </div>
+
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 text-white font-bold text-sm shadow transition inline-flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4 text-gold-400"></i>
+            <span>حفظ اللحن ومزامنته</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Hymns List -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-parchment-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-extrabold text-burgundy-900">الألحان والإبصاليات المحفوظة</h3>
+          <div class="relative w-full sm:w-64">
+            <input type="text" id="hymn-search" oninput="renderPsalmodyList()" placeholder="بحث باسم اللحن أو المناسبة..." class="w-full bg-parchment-50 border border-parchment-200 rounded-xl px-3.5 py-2 pr-9 text-xs focus:outline-none focus:border-gold-500" />
+            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute right-3 top-2.5"></i>
+          </div>
+        </div>
+        <div id="psalmody-list" class="divide-y divide-parchment-200"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BOOKS & PATRISTICS (مكتبة الكتب والآباء) ==================== -->
+    <section id="sec-books" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-parchment-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 id="book-form-title" class="text-lg font-extrabold text-burgundy-900 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-gold-500"></i>
+            <span>إضافة كتاب أو مقال جديد</span>
+          </h2>
+          <button type="button" onclick="resetBookForm()" class="text-xs font-bold text-stone-500 hover:text-burgundy-900">تفريغ الحقول</button>
+        </div>
+
+        <form onsubmit="saveBookItem(event)" class="space-y-4">
+          <input type="hidden" id="book-edit-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="book-title" class="block text-xs font-bold text-burgundy-900 mb-1">عنوان الكتاب *</label>
+              <input type="text" id="book-title" required placeholder="مثال: تجسد الكلمة" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label for="book-author" class="block text-xs font-bold text-burgundy-900 mb-1">الكاتب / القديس *</label>
+              <input type="text" id="book-author" required placeholder="مثال: القديس أثناسيوس الرسولي" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label for="book-occasion" class="block text-xs font-bold text-burgundy-900 mb-1">المناسبة / التصنيف *</label>
+              <input type="text" id="book-occasion" list="occasions-list" required placeholder="مثال: الصوم الكبير" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="book-desc" class="block text-xs font-bold text-burgundy-900 mb-1">وصف مختصر</label>
+              <input type="text" id="book-desc" placeholder="نبذة قصيرة عن محتوى الكتاب..." class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label for="book-pdf" class="block text-xs font-bold text-burgundy-900 mb-1">رابط ملف PDF (اختياري)</label>
+              <input type="url" id="book-pdf" placeholder="https://example.com/book.pdf" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="book-content" class="block text-xs font-bold text-burgundy-900 mb-1">النص المكتوب للكتاب (في حالة عدم وجود PDF)</label>
+            <textarea id="book-content" rows="6" placeholder="اكتب فصول أو نص الكتاب هنا..." class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl p-3 text-sm font-arabic-liturgical leading-relaxed focus:outline-none"></textarea>
+          </div>
+
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 text-white font-bold text-sm shadow transition inline-flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4 text-gold-400"></i>
+            <span>حفظ الكتاب ومزامنته</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Books List -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-parchment-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-extrabold text-burgundy-900">الكتب المحفوظة</h3>
+          <div class="relative w-full sm:w-64">
+            <input type="text" id="book-search" oninput="renderBooksList()" placeholder="بحث بعنوان الكتاب أو الكاتب..." class="w-full bg-parchment-50 border border-parchment-200 rounded-xl px-3.5 py-2 pr-9 text-xs focus:outline-none focus:border-gold-500" />
+            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute right-3 top-2.5"></i>
+          </div>
+        </div>
+        <div id="books-list" class="divide-y divide-parchment-200"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: GALLERY (معرض الصور والأيقونات) ==================== -->
+    <section id="sec-gallery" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-parchment-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 id="gallery-form-title" class="text-lg font-extrabold text-burgundy-900 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-gold-500"></i>
+            <span>إضافة صورة أو أيقونة قبطية</span>
+          </h2>
+          <button type="button" onclick="resetGalleryForm()" class="text-xs font-bold text-stone-500 hover:text-burgundy-900">تفريغ الحقول</button>
+        </div>
+
+        <form onsubmit="saveGalleryItem(event)" class="space-y-4">
+          <input type="hidden" id="gallery-edit-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="gallery-title" class="block text-xs font-bold text-burgundy-900 mb-1">عنوان الصورة / الأيقونة *</label>
+              <input type="text" id="gallery-title" required placeholder="مثال: أيقونة السيدة العذراء" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label for="gallery-cat" class="block text-xs font-bold text-burgundy-900 mb-1">التصنيف *</label>
+              <input type="text" id="gallery-cat" list="gallery-cats-list" required placeholder="مثال: أيقونات قبطية، مخطوطات" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+              <datalist id="gallery-cats-list">
+                <option value="أيقونات قبطية"></option>
+                <option value="مخطوطات"></option>
+                <option value="كنائس وأديرة"></option>
+                <option value="مناسبات كنسية"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="gallery-url" class="block text-xs font-bold text-burgundy-900 mb-1">رابط الصورة (Image URL) *</label>
+              <input type="url" id="gallery-url" required oninput="updateImagePreview()" placeholder="https://example.com/icon.jpg" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label for="gallery-desc" class="block text-xs font-bold text-burgundy-900 mb-1">وصف مختصر</label>
+              <input type="text" id="gallery-desc" placeholder="شرح تاريخي أو روحي للصورة..." class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Live Preview -->
+          <div id="gallery-preview-wrapper" class="hidden items-center gap-3 p-3 rounded-xl bg-parchment-50 border border-parchment-200">
+            <img id="gallery-preview-img" src="" alt="معاينة الصورة" onerror="this.src='https://placehold.co/200x200/5A1424/DBB74E?text=Preview'" class="w-20 h-20 rounded-xl object-cover border border-gold-500" />
+            <span class="text-xs font-bold text-burgundy-900">معاينة مباشرة للصورة قبل الحفظ</span>
+          </div>
+
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 text-white font-bold text-sm shadow transition inline-flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4 text-gold-400"></i>
+            <span>حفظ الصورة ومزامنتها</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Gallery List -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-parchment-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-extrabold text-burgundy-900">الصور والأيقونات المحفوظة</h3>
+          <div class="relative w-full sm:w-64">
+            <input type="text" id="gallery-search" oninput="renderGalleryList()" placeholder="بحث في المعرض..." class="w-full bg-parchment-50 border border-parchment-200 rounded-xl px-3.5 py-2 pr-9 text-xs focus:outline-none focus:border-gold-500" />
+            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute right-3 top-2.5"></i>
+          </div>
+        </div>
+        <div id="gallery-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SETTINGS & BACKUP ==================== -->
+    <section id="sec-settings" class="hidden space-y-6">
+      <!-- App Name & Theme Customizer -->
+      <div class="bg-white rounded-2xl p-6 border border-parchment-200 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-burgundy-900 flex items-center gap-2">
+              <i data-lucide="palette" class="w-5 h-5 text-gold-500"></i>
+              <span>تخصيص اسم التطبيق والواجهة (يظهر في تطبيق المستخدم)</span>
+            </h3>
+            <p class="text-xs text-stone-500 mt-0.5">غيّر الاسم، الوصف، أو مظهر الألوان والواجهة الافتتاحية ويتم حفظه ومزامنته فوراً.</p>
+          </div>
+          <button type="button" onclick="resetAppearanceDefaults()" class="text-xs font-bold text-burgundy-900 hover:text-gold-600 underline">
+            استعادة الشكل الافتراضي
+          </button>
+        </div>
+
+        <form onsubmit="saveAppearanceSettings(event)" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="cfg-app-name" class="block text-xs font-bold text-burgundy-900 mb-1">اسم التطبيق *</label>
+              <input type="text" id="cfg-app-name" required placeholder="مثال: El ta7rrer Coptic" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none" />
+            </div>
+            <div>
+              <label for="cfg-app-subtitle" class="block text-xs font-bold text-burgundy-900 mb-1">الوصف المختصر أسفل الاسم</label>
+              <input type="text" id="cfg-app-subtitle" placeholder="مكتبة التحرير القبطي • الكتاب المقدس والألحان" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="cfg-theme-preset" class="block text-xs font-bold text-burgundy-900 mb-1">لون وواجهة التطبيق</label>
+              <select id="cfg-theme-preset" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none">
+                <option value="burgundy-gold">عنابي قبطي ملكي وذهبي (الافتراضي)</option>
+                <option value="royal-blue-gold">أزرق ملكي قبطي وذهبي</option>
+                <option value="emerald-gold">زمردي كنسي وذهبي</option>
+                <option value="midnight-dark">ليلي داكن مريح للقراءة</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <label class="flex items-center gap-2.5 bg-parchment-50 border border-parchment-200 rounded-xl px-4 py-2.5 w-full cursor-pointer">
+                <input type="checkbox" id="cfg-show-chooser" class="accent-burgundy-900 w-4 h-4" />
+                <span class="text-xs font-bold text-burgundy-900">إظهار شاشة اختيار القسم عند فتح التطبيق</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 text-white text-xs sm:text-sm font-bold shadow transition inline-flex items-center gap-2">
+              <i data-lucide="save" class="w-4 h-4 text-gold-400"></i>
+              <span>حفظ الاسم والواجهة ومزامنتها</span>
+            </button>
+            <button type="button" onclick="installWebApp()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow transition inline-flex items-center gap-2">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+              <span>تنزيل / تثبيت كـ Web App</span>
+            </button>
+            <button type="button" onclick="downloadStandaloneUserHtml()" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-burgundy-950 text-xs sm:text-sm font-bold shadow transition inline-flex items-center gap-2">
+              <i data-lucide="file-code" class="w-4 h-4"></i>
+              <span>تحميل ملف التطبيق الجاهز (HTML)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Change Password -->
+        <div class="bg-white rounded-2xl p-6 border border-parchment-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-burgundy-900 flex items-center gap-2">
+            <i data-lucide="key-round" class="w-5 h-5 text-gold-500"></i>
+            <span>تغيير كلمة مرور الأدمن</span>
+          </h3>
+          <p class="text-xs text-stone-500">يتم حفظ كلمة المرور الجديدة محلياً في المتصفح (localStorage).</p>
+          <form onsubmit="changePassword(event)" class="space-y-3">
+            <input type="text" id="new-password-input" required minlength="4" placeholder="أدخل كلمة المرور الجديدة (4 أحرف على الأقل)" class="w-full bg-parchment-50 border border-parchment-200 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 text-white text-xs font-bold transition">
+              حفظ كلمة المرور
+            </button>
+          </form>
+        </div>
+
+        <!-- Export / Import Backup -->
+        <div class="bg-white rounded-2xl p-6 border border-parchment-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-burgundy-900 flex items-center gap-2">
+            <i data-lucide="database-backup" class="w-5 h-5 text-gold-500"></i>
+            <span>النسخ الاحتياطي (JSON)</span>
+          </h3>
+          <p class="text-xs text-stone-500">تصدير جميع بيانات المكتبة كملف JSON أو استيراد نسخة احتياطية ورفعها للسحابة.</p>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>تصدير JSON</span>
+            </button>
+            <label class="px-4 py-2.5 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4 text-gold-400"></i>
+              <span>استيراد JSON</span>
+              <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CLOUD SETTINGS MODAL ==================== -->
+  <div id="cloud-modal" onclick="closeCloudModal()" class="fixed inset-0 bg-burgundy-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-parchment-50 w-full max-w-lg rounded-3xl border-2 border-gold-500 shadow-2xl overflow-hidden">
+      <div class="bg-burgundy-900 text-white px-5 py-4 flex items-center justify-between border-b border-gold-500/40">
+        <h3 class="font-extrabold text-gold-400 flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5"></i>
+          <span>إعدادات السحابة وقواعد الأمان (Firebase)</span>
+        </h3>
+        <button type="button" onclick="closeCloudModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-red-700 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs max-h-[80vh] overflow-y-auto">
+        <p class="text-ink/80 font-bold">بيانات الربط النشطة مع Firebase Realtime Database:</p>
+        <pre id="cloud-config-display" dir="ltr" class="bg-burgundy-950 text-gold-300 p-3.5 rounded-2xl overflow-x-auto font-mono text-[11px] leading-relaxed"></pre>
+
+        <div class="bg-amber-50 border border-amber-400 rounded-xl p-3 text-amber-950 space-y-1.5">
+          <p class="font-extrabold">لحل خطأ <code class="font-mono">permission_denied</code>:</p>
+          <p>اذهب إلى <strong>Firebase Console ← Realtime Database ← Rules</strong> وضع القواعد التالية ثم اضغط <strong>Publish</strong>:</p>
+          <pre dir="ltr" class="bg-stone-900 text-emerald-300 p-3 rounded-xl overflow-x-auto font-mono text-[11px] leading-relaxed">{
+  "rules": {
+    "el_ta7rrer_coptic_data": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBjGjE5xf_lD1KANyuwRZkoQPRXr71pVT0",
+      authDomain: "el-ta7rrer-coptic.firebaseapp.com",
+      databaseURL: "https://el-ta7rrer-coptic-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "el-ta7rrer-coptic",
+      storageBucket: "el-ta7rrer-coptic.firebasestorage.app",
+      messagingSenderId: "372642624443",
+      appId: "1:372642624443:web:cac28f24d6927f1ccd4ca9e",
+      measurementId: "G-L89WXSP7QL"
+    };
+
+    const SHARED_DB_ROOT = 'el_ta7rrer_coptic_data';
+    const PASSWORD_STORAGE_KEY = 'el_ta7rrer_admin_pass_v1';
+    const DEFAULT_SETTINGS = {
+      appName: 'El ta7rrer Coptic',
+      appSubtitle: 'مكتبة التحرير القبطي • الكتاب المقدس، الأبصالمودية، الكتب والأيقونات',
+      themePreset: 'burgundy-gold',
+      showChooserOnStart: true
+    };
+    const FALLBACK_ADMIN_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="#5A1424"/><text x="200" y="135" text-anchor="middle" fill="#DBB74E" font-family="Cairo, Arial, sans-serif" font-size="22" font-weight="bold">El ta7rrer Coptic</text></svg>');
+
+    function sanitizeAdminUrl(url, fallback = '') {
+      const trimmed = String(url || '').trim();
+      if (!trimmed) return fallback;
+      if (/^(https?:\/\/|data:|blob:)/i.test(trimmed)) return trimmed;
+      return fallback;
+    }
+
+    let rtdb = null;
+    let isPermissionDenied = false;
+    let deferredInstallPrompt = null;
+    let dbState = {
+      bible: [],
+      psalmody: [],
+      books: [],
+      gallery: [],
+      settings: { ...DEFAULT_SETTINGS }
+    };
+
+    // ==================== PWA / WEB APP INSTALL & EXPORT ====================
+    function setupWebAppManifest() {
+      try {
+        const s = dbState.settings || DEFAULT_SETTINGS;
+        const manifest = {
+          name: s.appName || 'El ta7rrer Coptic',
+          short_name: (s.appName || 'El ta7rrer Coptic').slice(0, 24),
+          description: s.appSubtitle || DEFAULT_SETTINGS.appSubtitle,
+          start_url: './index.html',
+          display: 'standalone',
+          background_color: '#FCF9F2',
+          theme_color: '#4A0E17',
+          dir: 'rtl',
+          lang: 'ar',
+          icons: [
+            {
+              src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#4A0E17"/><path fill="#DEC065" d="M86 24h20v54h54v20h-54v74H86V98H32V78h54V24z"/></svg>'),
+              sizes: '192x192',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const url = URL.createObjectURL(blob);
+        let link = document.querySelector('link[rel="manifest"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'manifest';
+          document.head.appendChild(link);
+        }
+        link.href = url;
+      } catch (e) {}
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function installWebApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('تم بدء تثبيت التطبيق كـ Web App');
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+      showToast('لتثبيت التطبيق كـ Web App: اختر من قائمة المتصفح "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"');
+    }
+
+    function downloadStandaloneUserHtml() {
+      const s = dbState.settings || DEFAULT_SETTINGS;
+      const htmlContent = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(s.appName)} | ${escapeHtml(s.appSubtitle)}</title>
+  <meta http-equiv="refresh" content="0; url=./index.html" />
+</head>
+<body style="font-family:sans-serif;text-align:center;padding:40px;">
+  <p>جاري فتح ${escapeHtml(s.appName)}...</p>
+  <a href="./index.html">اضغط هنا إذا لم يتم التحويل تلقائياً</a>
+</body>
+</html>`;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'app-launcher.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل ملف مشغل التطبيق (app-launcher.html)');
+    }
+
+    function populateSettingsForm() {
+      const s = dbState.settings || DEFAULT_SETTINGS;
+      const nameEl = document.getElementById('cfg-app-name');
+      const subEl = document.getElementById('cfg-app-subtitle');
+      const themeEl = document.getElementById('cfg-theme-preset');
+      const chooserEl = document.getElementById('cfg-show-chooser');
+      if (nameEl) nameEl.value = s.appName || DEFAULT_SETTINGS.appName;
+      if (subEl) subEl.value = s.appSubtitle || DEFAULT_SETTINGS.appSubtitle;
+      if (themeEl) themeEl.value = s.themePreset || DEFAULT_SETTINGS.themePreset;
+      if (chooserEl) chooserEl.checked = s.showChooserOnStart !== false;
+
+      const brandName = document.getElementById('admin-brand-name');
+      const brandSub = document.getElementById('admin-brand-subtitle');
+      if (brandName) brandName.textContent = s.appName || DEFAULT_SETTINGS.appName;
+      if (brandSub) brandSub.textContent = s.appSubtitle || DEFAULT_SETTINGS.appSubtitle;
+      document.title = `${s.appName || DEFAULT_SETTINGS.appName} | لوحة تحكم الأدمن`;
+      setupWebAppManifest();
+    }
+
+    async function saveAppearanceSettings(e) {
+      e.preventDefault();
+      const nextSettings = {
+        appName: (document.getElementById('cfg-app-name').value || '').trim() || DEFAULT_SETTINGS.appName,
+        appSubtitle: (document.getElementById('cfg-app-subtitle').value || '').trim() || DEFAULT_SETTINGS.appSubtitle,
+        themePreset: document.getElementById('cfg-theme-preset').value || DEFAULT_SETTINGS.themePreset,
+        showChooserOnStart: Boolean(document.getElementById('cfg-show-chooser').checked)
+      };
+      dbState.settings = nextSettings;
+      populateSettingsForm();
+      if (rtdb) {
+        try {
+          await rtdb.ref(`${SHARED_DB_ROOT}/settings`).set(nextSettings);
+          showToast('تم حفظ اسم التطبيق والواجهة ومزامنتها مع تطبيق المستخدم');
+        } catch (err) {
+          handleFirebasePermissionError(err);
+        }
+      } else {
+        showToast('تم تحديث الإعدادات محلياً');
+      }
+    }
+
+    function resetAppearanceDefaults() {
+      dbState.settings = { ...DEFAULT_SETTINGS };
+      populateSettingsForm();
+      if (rtdb) {
+        rtdb.ref(`${SHARED_DB_ROOT}/settings`).set(dbState.settings).catch(handleFirebasePermissionError);
+      }
+      showToast('تمت استعادة الاسم والواجهة الافتراضية');
+    }
+
+    // ==================== AUTH ====================
+    function getSavedPassword() {
+      return localStorage.getItem(PASSWORD_STORAGE_KEY) || '1234';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('login-password');
+      const err = document.getElementById('login-error');
+      if (input.value === getSavedPassword()) {
+        err.classList.add('hidden');
+        input.value = '';
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('app-header').classList.remove('hidden');
+        document.getElementById('app-main').classList.remove('hidden');
+        if (isPermissionDenied) {
+          document.getElementById('permission-alert-banner').classList.remove('hidden');
+        }
+        showToast('تم تسجيل الدخول بنجاح');
+        if (window.lucide) lucide.createIcons();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById('lock-screen').classList.remove('hidden');
+      document.getElementById('app-header').classList.add('hidden');
+      document.getElementById('app-main').classList.add('hidden');
+      showToast('تم قفل لوحة التحكم');
+    }
+
+    function changePassword(e) {
+      e.preventDefault();
+      const val = document.getElementById('new-password-input').value.trim();
+      if (val.length < 4) {
+        showToast('كلمة المرور يجب أن لا تقل عن 4 أحرف', 'warning');
+        return;
+      }
+      localStorage.setItem(PASSWORD_STORAGE_KEY, val);
+      document.getElementById('new-password-input').value = '';
+      showToast('تم تحديث كلمة المرور بنجاح');
+    }
+
+    // ==================== FIREBASE ====================
+    function normalize(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw.filter(Boolean);
+      return Object.entries(raw).map(([key, val]) => ({
+        id: key,
+        ...(typeof val === 'object' && val !== null ? val : {})
+      }));
+    }
+
+    function setCloudStatus(state) {
+      const badge = document.getElementById('cloud-status-badge');
+      const dot = document.getElementById('cloud-status-dot');
+      const text = document.getElementById('cloud-status-text');
+      if (state === 'connected') {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'متصل بالسحابة';
+      } else if (state === 'permission_denied') {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-red-500/20 text-red-200 border border-red-400/40';
+        dot.className = 'w-2 h-2 rounded-full bg-red-400';
+        text.textContent = 'مرفوض (تحقق من Rules)';
+      } else if (state === 'connecting') {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/40';
+        dot.className = 'w-2 h-2 rounded-full bg-gold-400 animate-pulse';
+        text.textContent = 'جاري الاتصال';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-red-500/20 text-red-200 border border-red-400/40';
+        dot.className = 'w-2 h-2 rounded-full bg-red-400';
+        text.textContent = 'غير متصل';
+      }
+    }
+
+    function handleFirebasePermissionError(err) {
+      const isPerm = err && (err.code === 'PERMISSION_DENIED' || String(err.message || '').toLowerCase().includes('permission_denied'));
+      if (isPerm) {
+        isPermissionDenied = true;
+        setCloudStatus('permission_denied');
+        const banner = document.getElementById('permission-alert-banner');
+        if (banner) banner.classList.remove('hidden');
+        showToast('تم رفض الوصول من Firebase Rules: افتح إعدادات السحابة لتفعيل القواعد', 'warning');
+      } else {
+        setCloudStatus('offline');
+        showToast('تعذر الاتصال بقاعدة البيانات', 'warning');
+      }
+    }
+
+    function initFirebase() {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
+        }
+        rtdb = firebase.database();
+
+        rtdb.ref('.info/connected').on('value', (snap) => {
+          if (!isPermissionDenied) {
+            setCloudStatus(snap.val() === true ? 'connected' : 'connecting');
+          }
+        });
+
+        rtdb.ref(SHARED_DB_ROOT).on('value', (snapshot) => {
+          isPermissionDenied = false;
+          const banner = document.getElementById('permission-alert-banner');
+          if (banner) banner.classList.add('hidden');
+          setCloudStatus('connected');
+
+          const val = snapshot.val() || {};
+          dbState = {
+            bible: normalize(val.bible),
+            psalmody: normalize(val.psalmody || val.hymns),
+            books: normalize(val.books),
+            gallery: normalize(val.gallery),
+            settings: { ...DEFAULT_SETTINGS, ...(val.settings && typeof val.settings === 'object' ? val.settings : {}) }
+          };
+          renderAll();
+        }, (err) => {
+          handleFirebasePermissionError(err);
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setCloudStatus('offline');
+      }
+    }
+
+    async function writeItem(section, obj) {
+      if (!rtdb) {
+        showToast('غير متصل بقاعدة البيانات', 'warning');
+        return false;
+      }
+      try {
+        await rtdb.ref(`${SHARED_DB_ROOT}/${section}/${obj.id}`).set(obj);
+        isPermissionDenied = false;
+        const banner = document.getElementById('permission-alert-banner');
+        if (banner) banner.classList.add('hidden');
+        return true;
+      } catch (err) {
+        handleFirebasePermissionError(err);
+        return false;
+      }
+    }
+
+    async function deleteItem(section, id) {
+      if (!rtdb) return;
+      try {
+        await rtdb.ref(`${SHARED_DB_ROOT}/${section}/${id}`).remove();
+        showToast('تم الحذف ومزامنة التغيير مع السحابة');
+      } catch (err) {
+        handleFirebasePermissionError(err);
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      ['bible', 'psalmody', 'books', 'gallery', 'settings'].forEach(t => {
+        const sec = document.getElementById(`sec-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-gold-500', 'text-burgundy-950', 'shadow');
+          btn.classList.remove('text-parchment-100', 'hover:bg-white/10');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-gold-500', 'text-burgundy-950', 'shadow');
+          btn.classList.add('text-parchment-100', 'hover:bg-white/10');
+        }
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAll() {
+      document.getElementById('stat-bible').textContent = dbState.bible.length;
+      document.getElementById('stat-psalmody').textContent = dbState.psalmody.length;
+      document.getElementById('stat-books').textContent = dbState.books.length;
+      document.getElementById('stat-gallery').textContent = dbState.gallery.length;
+      populateSettingsForm();
+      renderBibleList();
+      renderPsalmodyList();
+      renderBooksList();
+      renderGalleryList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== 1. BIBLE CRUD ====================
+    async function saveBibleItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('bible-edit-id').value;
+      const verses = document.getElementById('bible-text').value
+        .split('\n').map(l => l.trim()).filter(Boolean);
+      const obj = {
+        id: editId || 'bible_' + Date.now(),
+        testament: document.getElementById('bible-testament').value,
+        book: document.getElementById('bible-book').value.trim(),
+        chapter: document.getElementById('bible-chapter').value.trim(),
+        audioUrl: document.getElementById('bible-audio').value.trim(),
+        verses
+      };
+      if (await writeItem('bible', obj)) {
+        showToast(editId ? 'تم تحديث الأصحاح بنجاح' : 'تمت إضافة الأصحاح بنجاح');
+        resetBibleForm();
+      }
+    }
+
+    function editBibleItem(id) {
+      const b = dbState.bible.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('bible-form-title').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-gold-500"></i><span>تعديل: ${escapeHtml(b.book)}</span>`;
+      document.getElementById('bible-edit-id').value = b.id;
+      document.getElementById('bible-testament').value = b.testament || 'old';
+      document.getElementById('bible-book').value = b.book || '';
+      document.getElementById('bible-chapter').value = b.chapter || '';
+      document.getElementById('bible-audio').value = b.audioUrl || '';
+      document.getElementById('bible-text').value = (Array.isArray(b.verses) ? b.verses : []).join('\n');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetBibleForm() {
+      document.getElementById('bible-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-gold-500"></i><span>إضافة أصحاح / نص جديد في الكتاب المقدس</span>`;
+      document.getElementById('bible-edit-id').value = '';
+      document.getElementById('bible-book').value = '';
+      document.getElementById('bible-chapter').value = '';
+      document.getElementById('bible-audio').value = '';
+      document.getElementById('bible-text').value = '';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderBibleList() {
+      const q = (document.getElementById('bible-search')?.value || '').trim().toLowerCase();
+      const filtered = dbState.bible.filter(b =>
+        !q || (b.book || '').toLowerCase().includes(q) || (b.chapter || '').toLowerCase().includes(q)
+      );
+      const el = document.getElementById('bible-list');
+      if (!filtered.length) {
+        el.innerHTML = `<p class="text-xs text-stone-500 py-6 text-center">لا توجد بيانات مطابقة حالياً.</p>`;
+        return;
+      }
+      el.innerHTML = filtered.map(b => `
+        <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-sm text-burgundy-900">${escapeHtml(b.book)} — ${escapeHtml(b.chapter)}</h4>
+            <p class="text-xs text-stone-500">${b.testament === 'old' ? 'العهد القديم' : 'العهد الجديد'} • ${(Array.isArray(b.verses) ? b.verses : []).length} آية</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="editBibleItem('${escapeAttr(b.id)}')" class="px-3 py-1.5 rounded-lg bg-burgundy-900 text-white text-xs font-bold hover:bg-burgundy-800 transition">تعديل</button>
+            <button type="button" onclick="deleteItem('bible', '${escapeAttr(b.id)}')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold hover:bg-red-200 transition">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 2. PSALMODY CRUD ====================
+    async function saveHymnItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('hymn-edit-id').value;
+      const obj = {
+        id: editId || 'hymn_' + Date.now(),
+        title: document.getElementById('hymn-title').value.trim(),
+        occasion: document.getElementById('hymn-occasion').value.trim(),
+        arabic: document.getElementById('hymn-ar').value.trim(),
+        copticArabic: document.getElementById('hymn-coptic-ar').value.trim(),
+        coptic: document.getElementById('hymn-coptic').value.trim(),
+        audioUrl: document.getElementById('hymn-audio').value.trim()
+      };
+      if (await writeItem('psalmody', obj)) {
+        showToast(editId ? 'تم تحديث اللحن بنجاح' : 'تمت إضافة اللحن بنجاح');
+        resetHymnForm();
+      }
+    }
+
+    function editHymnItem(id) {
+      const h = dbState.psalmody.find(x => x.id === id);
+      if (!h) return;
+      document.getElementById('hymn-form-title').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-gold-500"></i><span>تعديل اللحن: ${escapeHtml(h.title)}</span>`;
+      document.getElementById('hymn-edit-id').value = h.id;
+      document.getElementById('hymn-title').value = h.title || '';
+      document.getElementById('hymn-occasion').value = h.occasion || '';
+      document.getElementById('hymn-ar').value = h.arabic || '';
+      document.getElementById('hymn-coptic-ar').value = h.copticArabic || '';
+      document.getElementById('hymn-coptic').value = h.coptic || '';
+      document.getElementById('hymn-audio').value = h.audioUrl || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetHymnForm() {
+      document.getElementById('hymn-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-gold-500"></i><span>إضافة لحن أو إبصالية جديدة (عربي | قبطي معرب | قبطي)</span>`;
+      document.getElementById('hymn-edit-id').value = '';
+      document.getElementById('hymn-title').value = '';
+      document.getElementById('hymn-occasion').value = '';
+      document.getElementById('hymn-ar').value = '';
+      document.getElementById('hymn-coptic-ar').value = '';
+      document.getElementById('hymn-coptic').value = '';
+      document.getElementById('hymn-audio').value = '';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPsalmodyList() {
+      const q = (document.getElementById('hymn-search')?.value || '').trim().toLowerCase();
+      const filtered = dbState.psalmody.filter(h =>
+        !q || (h.title || '').toLowerCase().includes(q) || (h.occasion || '').toLowerCase().includes(q)
+      );
+      const el = document.getElementById('psalmody-list');
+      if (!filtered.length) {
+        el.innerHTML = `<p class="text-xs text-stone-500 py-6 text-center">لا توجد ألحان مطابقة حالياً.</p>`;
+        return;
+      }
+      el.innerHTML = filtered.map(h => `
+        <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 class="font-bold text-sm text-burgundy-900">${escapeHtml(h.title)}</h4>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gold-100 text-burgundy-900">${escapeHtml(h.occasion)}</span>
+              ${h.audioUrl ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">صوت مرفق</span>` : ''}
+            </div>
+            <p class="text-xs text-stone-500 mt-0.5 line-clamp-1 font-arabic-liturgical">${escapeHtml(h.arabic || '')}</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="editHymnItem('${escapeAttr(h.id)}')" class="px-3 py-1.5 rounded-lg bg-burgundy-900 text-white text-xs font-bold hover:bg-burgundy-800 transition">تعديل</button>
+            <button type="button" onclick="deleteItem('psalmody', '${escapeAttr(h.id)}')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold hover:bg-red-200 transition">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 3. BOOKS CRUD ====================
+    async function saveBookItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('book-edit-id').value;
+      const pdfUrl = document.getElementById('book-pdf').value.trim();
+      const obj = {
+        id: editId || 'book_' + Date.now(),
+        title: document.getElementById('book-title').value.trim(),
+        author: document.getElementById('book-author').value.trim(),
+        occasion: document.getElementById('book-occasion').value.trim(),
+        description: document.getElementById('book-desc').value.trim(),
+        content: document.getElementById('book-content').value.trim(),
+        pdfUrl,
+        format: pdfUrl ? 'pdf' : 'text'
+      };
+      if (await writeItem('books', obj)) {
+        showToast(editId ? 'تم تحديث الكتاب بنجاح' : 'تمت إضافة الكتاب بنجاح');
+        resetBookForm();
+      }
+    }
+
+    function editBookItem(id) {
+      const b = dbState.books.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('book-form-title').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-gold-500"></i><span>تعديل الكتاب: ${escapeHtml(b.title)}</span>`;
+      document.getElementById('book-edit-id').value = b.id;
+      document.getElementById('book-title').value = b.title || '';
+      document.getElementById('book-author').value = b.author || '';
+      document.getElementById('book-occasion').value = b.occasion || '';
+      document.getElementById('book-desc').value = b.description || '';
+      document.getElementById('book-pdf').value = b.pdfUrl || '';
+      document.getElementById('book-content').value = b.content || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetBookForm() {
+      document.getElementById('book-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-gold-500"></i><span>إضافة كتاب أو مقال جديد</span>`;
+      document.getElementById('book-edit-id').value = '';
+      document.getElementById('book-title').value = '';
+      document.getElementById('book-author').value = '';
+      document.getElementById('book-occasion').value = '';
+      document.getElementById('book-desc').value = '';
+      document.getElementById('book-pdf').value = '';
+      document.getElementById('book-content').value = '';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderBooksList() {
+      const q = (document.getElementById('book-search')?.value || '').trim().toLowerCase();
+      const filtered = dbState.books.filter(b =>
+        !q || (b.title || '').toLowerCase().includes(q) || (b.author || '').toLowerCase().includes(q)
+      );
+      const el = document.getElementById('books-list');
+      if (!filtered.length) {
+        el.innerHTML = `<p class="text-xs text-stone-500 py-6 text-center">لا توجد كتب مطابقة حالياً.</p>`;
+        return;
+      }
+      el.innerHTML = filtered.map(b => `
+        <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 class="font-bold text-sm text-burgundy-900">${escapeHtml(b.title)}</h4>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${b.format === 'pdf' ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}">${b.format === 'pdf' ? 'PDF' : 'نصي'}</span>
+            </div>
+            <p class="text-xs text-stone-500 mt-0.5">${escapeHtml(b.author)} • ${escapeHtml(b.occasion)}</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="editBookItem('${escapeAttr(b.id)}')" class="px-3 py-1.5 rounded-lg bg-burgundy-900 text-white text-xs font-bold hover:bg-burgundy-800 transition">تعديل</button>
+            <button type="button" onclick="deleteItem('books', '${escapeAttr(b.id)}')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold hover:bg-red-200 transition">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 4. GALLERY CRUD ====================
+    function updateImagePreview() {
+      const rawUrl = document.getElementById('gallery-url').value.trim();
+      const wrap = document.getElementById('gallery-preview-wrapper');
+      const img = document.getElementById('gallery-preview-img');
+      if (rawUrl) {
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = FALLBACK_ADMIN_IMAGE;
+        };
+        img.src = sanitizeAdminUrl(rawUrl, FALLBACK_ADMIN_IMAGE);
+        wrap.classList.remove('hidden');
+        wrap.classList.add('flex');
+      } else {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+      }
+    }
+
+    async function saveGalleryItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('gallery-edit-id').value;
+      const obj = {
+        id: editId || 'gal_' + Date.now(),
+        title: document.getElementById('gallery-title').value.trim(),
+        category: document.getElementById('gallery-cat').value.trim(),
+        url: document.getElementById('gallery-url').value.trim(),
+        description: document.getElementById('gallery-desc').value.trim()
+      };
+      if (await writeItem('gallery', obj)) {
+        showToast(editId ? 'تم تحديث الصورة بنجاح' : 'تمت إضافة الصورة بنجاح');
+        resetGalleryForm();
+      }
+    }
+
+    function editGalleryItem(id) {
+      const g = dbState.gallery.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById('gallery-form-title').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-gold-500"></i><span>تعديل الصورة: ${escapeHtml(g.title)}</span>`;
+      document.getElementById('gallery-edit-id').value = g.id;
+      document.getElementById('gallery-title').value = g.title || '';
+      document.getElementById('gallery-cat').value = g.category || '';
+      document.getElementById('gallery-url').value = g.url || '';
+      document.getElementById('gallery-desc').value = g.description || '';
+      updateImagePreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetGalleryForm() {
+      document.getElementById('gallery-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-gold-500"></i><span>إضافة صورة أو أيقونة قبطية</span>`;
+      document.getElementById('gallery-edit-id').value = '';
+      document.getElementById('gallery-title').value = '';
+      document.getElementById('gallery-cat').value = '';
+      document.getElementById('gallery-url').value = '';
+      document.getElementById('gallery-desc').value = '';
+      updateImagePreview();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderGalleryList() {
+      const q = (document.getElementById('gallery-search')?.value || '').trim().toLowerCase();
+      const filtered = dbState.gallery.filter(g =>
+        !q || (g.title || '').toLowerCase().includes(q) || (g.category || '').toLowerCase().includes(q)
+      );
+      const el = document.getElementById('gallery-list');
+      if (!filtered.length) {
+        el.innerHTML = `<p class="col-span-full text-xs text-stone-500 py-6 text-center">لا توجد صور مطابقة حالياً.</p>`;
+        return;
+      }
+      el.innerHTML = filtered.map(g => `
+        <div class="bg-parchment-50 rounded-2xl border border-parchment-200 overflow-hidden flex flex-col justify-between">
+          <div>
+            <img src="${escapeAttr(sanitizeAdminUrl(g.url, FALLBACK_ADMIN_IMAGE))}" alt="${escapeAttr(g.title)}" onerror="this.onerror=null;this.src=FALLBACK_ADMIN_IMAGE;" class="w-full h-40 object-cover" />
+            <div class="p-3">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-100 text-burgundy-900">${escapeHtml(g.category)}</span>
+              <h4 class="font-bold text-sm text-burgundy-900 mt-1">${escapeHtml(g.title)}</h4>
+            </div>
+          </div>
+          <div class="px-3 pb-3 flex gap-2">
+            <button type="button" onclick="editGalleryItem('${escapeAttr(g.id)}')" class="flex-1 py-1.5 rounded-lg bg-burgundy-900 text-white text-xs font-bold hover:bg-burgundy-800 transition">تعديل</button>
+            <button type="button" onclick="deleteItem('gallery', '${escapeAttr(g.id)}')" class="flex-1 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold hover:bg-red-200 transition">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== BACKUP & MODALS ====================
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(dbState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'El_ta7rrer_Coptic_Backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (evt) => {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          const payload = { bible: {}, psalmody: {}, books: {}, gallery: {} };
+          normalize(parsed.bible).forEach(i => { payload.bible[i.id] = i; });
+          normalize(parsed.psalmody || parsed.hymns).forEach(i => { payload.psalmody[i.id] = i; });
+          normalize(parsed.books).forEach(i => { payload.books[i.id] = i; });
+          normalize(parsed.gallery).forEach(i => { payload.gallery[i.id] = i; });
+          await rtdb.ref(SHARED_DB_ROOT).set(payload);
+          showToast('تم استيراد النسخة الاحتياطية ورفعها للسحابة');
+        } catch (err) {
+          showToast('خطأ في قراءة ملف JSON', 'warning');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function openCloudModal() {
+      document.getElementById('cloud-config-display').textContent = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      const m = document.getElementById('cloud-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCloudModal() {
+      const m = document.getElementById('cloud-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // ==================== HELPERS ====================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'warning' ? 'bg-amber-700 border-amber-300' : 'bg-burgundy-900 border-gold-500';
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-xl border text-xs font-bold flex items-center gap-2 transition-all`;
+      el.innerHTML = `<i data-lucide="${type === 'warning' ? 'alert-triangle' : 'check-circle'}" class="w-4 h-4 text-gold-400"></i><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    window.onload = function () {
+      populateSettingsForm();
+      initFirebase();
+      if (window.lucide) lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
