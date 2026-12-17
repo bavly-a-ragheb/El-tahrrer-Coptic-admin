@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El ta7rrer Coptic | مكتبة التحرير القبطي</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo, Amiri & Noto Sans Coptic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&family=Noto+Sans+Coptic&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: {
+              950: '#0F1A30',
+              900: '#1A2B4C',
+              800: '#243B66',
+              700: '#2F4D85'
+            },
+            gold: {
+              600: '#A67F1A',
+              500: '#C59B27',
+              400: '#DFB94C',
+              100: '#FAF3DC'
+            },
+            cream: {
+              50: '#FDFBF7',
+              100: '#F6F1E6',
+              200: '#EAE0CC'
+            }
+          },
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            liturgical: ['Amiri', 'serif'],
+            coptic: ['"Noto Sans Coptic"', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1A2B4C;
+      font-family: 'Cairo', sans-serif;
+    }
+    .font-coptic-text {
+      font-family: 'Noto Sans Coptic', serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .font-arabic-liturgical {
+      font-family: 'Amiri', serif;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F6F1E6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C59B27;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #1A2B4C;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold-500 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-24 left-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== GLOBAL TOP PORTAL BAR ==================== -->
+  <header class="bg-royal-900 text-white border-b-4 border-gold-500 sticky top-0 z-40 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand Identity -->
+      <div onclick="showPortalLauncher()" class="flex items-center gap-3 cursor-pointer group">
+        <div class="w-11 h-11 rounded-2xl bg-royal-950 border-2 border-gold-500 flex items-center justify-center shadow-inner group-hover:scale-105 transition">
+          <svg class="w-7 h-7 text-gold-400" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M29 4h6v18h18v6H35v32h-6V28H11v-6h18V4z"/>
+            <circle cx="32" cy="25" r="3.5" fill="#FDFBF7"/>
+            <circle cx="20" cy="14" r="2.2"/>
+            <circle cx="44" cy="14" r="2.2"/>
+            <circle cx="20" cy="36" r="2.2"/>
+            <circle cx="44" cy="36" r="2.2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold text-gold-400 tracking-wide">El ta7rrer Coptic</h1>
+            <span id="current-app-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              تطبيق المستخدم
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">مكتبة التحرير القبطي • الكتاب المقدس، الأبصالمودية، الكتب والأيقونات</p>
+        </div>
+      </div>
+
+      <!-- Dedicated Role Switcher (User App vs Admin App) -->
+      <div class="flex items-center gap-2 bg-royal-950 p-1.5 rounded-2xl border border-royal-700 shadow-inner">
+        <button onclick="switchAppMode('user')" id="btn-mode-user" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gold-500 text-royal-950 shadow">
+          <i class="fa-solid fa-book-open-reader"></i>
+          <span>تطبيق المستخدم</span>
+        </button>
+        <button onclick="switchAppMode('admin')" id="btn-mode-admin" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white">
+          <i class="fa-solid fa-user-shield"></i>
+          <span>تطبيق الأدمن</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 0. PORTAL LAUNCHER MODAL (CHOOSE APP) ==================== -->
+  <div id="portal-launcher" class="fixed inset-0 bg-royal-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-cream-50 max-w-3xl w-full rounded-3xl border-2 border-gold-500 shadow-2xl overflow-hidden">
+      <div class="bg-royal-900 text-white p-6 text-center border-b-2 border-gold-500">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-royal-950 border-2 border-gold-500 flex items-center justify-center">
+          <i class="fa-solid fa-cross text-3xl text-gold-400"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-gold-400">El ta7rrer Coptic</h2>
+        <p class="text-sm text-slate-300 mt-1">مكتبة التحرير القبطي الشاملة — اختر التطبيق المناسب للدخول</p>
+      </div>
+
+      <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1: User Reader App -->
+        <div onclick="launchApp('user')" class="cursor-pointer group bg-white rounded-2xl p-6 border-2 border-cream-200 hover:border-gold-500 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-royal-900 text-gold-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+              <i class="fa-solid fa-book-bible"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-royal-900 mb-2">1. تطبيق المستخدم (القارئ)</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              واجهة نقية مخصصة للشعب والقراء لتصفح الكتاب المقدس، الأبصالمودية (عربي / قبطي معرب / قبطي)، الاستماع للألحان، قراءة الكتب والـ PDF، ومشاهدة الأيقونات بدون أي أزرار تعديل.
+            </p>
+          </div>
+          <button class="w-full py-3 rounded-xl bg-royal-900 group-hover:bg-gold-500 text-white group-hover:text-royal-950 font-bold text-sm transition flex items-center justify-center gap-2">
+            <span>دخول تطبيق المستخدم</span>
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+        </div>
+
+        <!-- Card 2: Admin Dashboard App -->
+        <div onclick="launchApp('admin')" class="cursor-pointer group bg-white rounded-2xl p-6 border-2 border-cream-200 hover:border-royal-900 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-gold-500 text-royal-950 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+              <i class="fa-solid fa-sliders"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-royal-900 mb-2">2. تطبيق الأدمن (لوحة الإدارة)</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              لوحة تحكم متكاملة محمية بكلمة مرور لإضافة وتعديل وحذف الأسفار، الألحان ثلاثية اللغات، رفع الصوتيات (MP3)، رفع الكتب النصية وملفات PDF، وإدارة معرض الصور.
+            </p>
+          </div>
+          <button class="w-full py-3 rounded-xl bg-gold-500 group-hover:bg-royal-900 text-royal-950 group-hover:text-white font-bold text-sm transition flex items-center justify-center gap-2">
+            <span>دخول تطبيق الأدمن</span>
+            <i class="fa-solid fa-lock"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN LOGIN SCREEN ==================== -->
+  <div id="admin-login-screen" class="hidden flex-grow items-center justify-center p-4 bg-cream-100">
+    <div class="bg-white max-w-md w-full rounded-3xl shadow-xl border-2 border-gold-500 p-6 sm:p-8 space-y-6">
+      <div class="text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-royal-900 text-gold-400 flex items-center justify-center text-2xl mb-3 shadow">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-royal-900">تسجيل دخول الأدمن</h2>
+        <p class="text-xs text-slate-500 mt-1">لوحة إدارة مكتبة التحرير القبطي (El ta7rrer Coptic)</p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-royal-900 mb-1.5">رمز الدخول (PIN الافتراضي: 1234)</label>
+          <input type="password" id="admin-pin-input" required placeholder="أدخل رمز الدخول..." class="w-full border-2 border-cream-200 focus:border-gold-500 rounded-xl px-4 py-3 text-center text-lg font-bold tracking-widest focus:outline-none">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-bold text-sm shadow transition">
+          <i class="fa-solid fa-right-to-bracket ml-1"></i> دخول لوحة التحكم
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-cream-200 flex flex-col gap-2">
+        <button onclick="quickAdminLogin()" class="w-full py-2.5 rounded-xl bg-gold-100 hover:bg-gold-500 text-royal-900 font-bold text-xs transition border border-gold-400">
+          <i class="fa-solid fa-bolt ml-1"></i> دخول سريع للأدمن (للتجربة الفورية)
+        </button>
+        <button onclick="switchAppMode('user')" class="w-full py-2 text-xs text-slate-500 hover:text-royal-900 font-bold">
+          العودة إلى تطبيق المستخدم
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP 1: USER READER APPLICATION ==================== -->
+  <div id="user-app-container" class="flex-grow flex flex-col pb-24">
+    
+    <!-- User Navigation Sub-Header -->
+    <div class="bg-white border-b border-cream-200 shadow-xs sticky top-[68px] z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto no-scrollbar gap-2 py-2.5 text-sm font-bold">
+        <button onclick="switchUserTab('bible')" id="utab-bible" class="user-tab px-4 py-2 rounded-xl bg-royal-900 text-white flex items-center gap-2 whitespace-nowrap transition">
+          <i class="fa-solid fa-book-bible text-gold-400"></i>
+          <span>الكتاب المقدس</span>
+        </button>
+        <button onclick="switchUserTab('psalmody')" id="utab-psalmody" class="user-tab px-4 py-2 rounded-xl text-royal-900 hover:bg-cream-100 flex items-center gap-2 whitespace-nowrap transition">
+          <i class="fa-solid fa-music text-gold-600"></i>
+          <span>الأبصالمودية والألحان</span>
+        </button>
+        <button onclick="switchUserTab('books')" id="utab-books" class="user-tab px-4 py-2 rounded-xl text-royal-900 hover:bg-cream-100 flex items-center gap-2 whitespace-nowrap transition">
+          <i class="fa-solid fa-book-open text-gold-600"></i>
+          <span>مكتبة الكتب والآباء</span>
+        </button>
+        <button onclick="switchUserTab('gallery')" id="utab-gallery" class="user-tab px-4 py-2 rounded-xl text-royal-900 hover:bg-cream-100 flex items-center gap-2 whitespace-nowrap transition">
+          <i class="fa-solid fa-images text-gold-600"></i>
+          <span>معرض الصور والأيقونات</span>
+        </button>
+      </div>
+    </div>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      
+      <!-- USER TAB 1: HOLY BIBLE -->
+      <section id="user-sec-bible" class="space-y-6">
+        <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-royal-900 flex items-center gap-2">
+              <i class="fa-solid fa-cross text-gold-500"></i>
+              الكتاب المقدس
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">اختر العهد والسفر والأصحاح للقراءة الهادئة</p>
+          </div>
+          <div class="flex bg-cream-100 p-1 rounded-xl border border-cream-200">
+            <button onclick="setUserBibleTestament('all')" id="ubible-all" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-royal-900 text-white">الكل</button>
+            <button onclick="setUserBibleTestament('old')" id="ubible-old" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-royal-900">العهد القديم</button>
+            <button onclick="setUserBibleTestament('new')" id="ubible-new" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-royal-900">العهد الجديد</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 bg-white rounded-2xl p-4 border border-cream-200 shadow-xs h-fit space-y-3">
+            <div class="relative">
+              <input type="text" id="user-bible-search" oninput="renderUserBible()" placeholder="ابحث في الأسفار أو الآيات..." class="w-full bg-cream-50 border border-cream-200 rounded-xl px-4 py-2.5 pr-10 text-sm focus:outline-none focus:border-gold-500">
+              <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-3 text-slate-400"></i>
+            </div>
+            <div id="user-bible-list" class="space-y-2 max-h-[60vh] overflow-y-auto pl-1"></div>
+          </div>
+
+          <div class="lg:col-span-8 bg-white rounded-2xl p-6 sm:p-8 border border-cream-200 shadow-xs">
+            <div id="user-bible-reader"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- USER TAB 2: PSALMODY & HYMNS (3 COLUMNS + AUDIO) -->
+      <section id="user-sec-psalmody" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-royal-900 flex items-center gap-2">
+                <i class="fa-solid fa-hands-praying text-gold-500"></i>
+                الأبصالمودية والألحان الكنسية
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">قراءة متوازية (عربي • قبطي معرب • قبطي) مع مشغل صوتي لكل لحن</p>
+            </div>
+
+            <!-- Column Toggles & Font Size -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 bg-cream-100 p-1.5 rounded-xl border border-cream-200 text-xs font-bold">
+                <label class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg cursor-pointer shadow-2xs">
+                  <input type="checkbox" id="ucol-ar" checked onchange="renderUserPsalmody()" class="accent-royal-900">
+                  <span>عربي</span>
+                </label>
+                <label class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg cursor-pointer shadow-2xs">
+                  <input type="checkbox" id="ucol-coptic-ar" checked onchange="renderUserPsalmody()" class="accent-royal-900">
+                  <span>قبطي معرب</span>
+                </label>
+                <label class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg cursor-pointer shadow-2xs">
+                  <input type="checkbox" id="ucol-coptic" checked onchange="renderUserPsalmody()" class="accent-royal-900">
+                  <span>قبطي</span>
+                </label>
+              </div>
+              <div class="flex items-center gap-1 bg-cream-100 p-1 rounded-xl border border-cream-200">
+                <button onclick="changeHymnFontSize(2)" class="px-2.5 py-1 rounded-lg bg-white text-xs font-bold hover:bg-gold-100">A+</button>
+                <button onclick="changeHymnFontSize(-2)" class="px-2.5 py-1 rounded-lg bg-white text-xs font-bold hover:bg-gold-100">A-</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Occasion Filter Pills -->
+          <div id="user-psalmody-occasions" class="flex flex-wrap gap-2 pt-3 border-t border-cream-200"></div>
+        </div>
+
+        <div id="user-psalmody-list" class="space-y-6"></div>
+      </section>
+
+      <!-- USER TAB 3: BOOKS & AUTHORS LIBRARY -->
+      <section id="user-sec-books" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-royal-900 flex items-center gap-2">
+                <i class="fa-solid fa-scroll text-gold-500"></i>
+                مكتبة الكتب وأقوال الآباء
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">اختر طريقة العرض (حسب الكاتب أو حسب المناسبة) واقرأ نصياً أو PDF</p>
+            </div>
+
+            <!-- Grouping Toggle: By Author vs By Occasion -->
+            <div class="flex items-center bg-cream-100 p-1 rounded-xl border border-cream-200">
+              <button onclick="setUserBookGroup('author')" id="ubook-grp-author" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-royal-900 text-white transition">
+                <i class="fa-solid fa-user-tie ml-1"></i> عرض حسب الكاتب
+              </button>
+              <button onclick="setUserBookGroup('occasion')" id="ubook-grp-occasion" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-royal-900 transition">
+                <i class="fa-solid fa-calendar-days ml-1"></i> عرض حسب المناسبة
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cream-200">
+            <div id="user-books-pills" class="flex flex-wrap gap-2"></div>
+            <div class="relative w-full sm:w-64">
+              <input type="text" id="user-books-search" oninput="renderUserBooks()" placeholder="ابحث عن كتاب أو كاتب..." class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2 pr-9 text-xs focus:outline-none focus:border-gold-500">
+              <i class="fa-solid fa-magnifying-glass absolute right-3 top-2.5 text-slate-400 text-xs"></i>
+            </div>
+          </div>
+        </div>
+
+        <div id="user-books-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- USER TAB 4: GALLERY & ICONS -->
+      <section id="user-sec-gallery" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-royal-900 flex items-center gap-2">
+              <i class="fa-solid fa-palette text-gold-500"></i>
+              معرض الأيقونات والصور القبطية
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">أيقونات أثرية، مخطوطات، وكنائس قبطية</p>
+          </div>
+          <div id="user-gallery-cats" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="user-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== APP 2: ADMIN DASHBOARD APPLICATION ==================== -->
+  <div id="admin-app-container" class="hidden flex-grow flex-col pb-24 bg-slate-50">
+    
+    <!-- Admin Top Sub-Header -->
+    <div class="bg-royal-950 text-white border-b border-royal-800 sticky top-[68px] z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex overflow-x-auto no-scrollbar gap-1.5 text-xs sm:text-sm font-bold">
+          <button onclick="switchAdminTab('overview')" id="atab-overview" class="admin-tab px-3.5 py-2 rounded-xl bg-gold-500 text-royal-950 flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>لوحة الإحصائيات</span>
+          </button>
+          <button onclick="switchAdminTab('psalmody')" id="atab-psalmody" class="admin-tab px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-music"></i>
+            <span>إدارة الأبصالمودية والصوتيات</span>
+          </button>
+          <button onclick="switchAdminTab('books')" id="atab-books" class="admin-tab px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-book"></i>
+            <span>إدارة الكتب والـ PDF</span>
+          </button>
+          <button onclick="switchAdminTab('bible')" id="atab-bible" class="admin-tab px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-book-bible"></i>
+            <span>إدارة الكتاب المقدس</span>
+          </button>
+          <button onclick="switchAdminTab('gallery')" id="atab-gallery" class="admin-tab px-3.5 py-2 rounded-xl text-slate-300 hover:bg-white/10 flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-images"></i>
+            <span>إدارة الصور</span>
+          </button>
+        </div>
+
+        <button onclick="logoutAdmin()" class="text-xs bg-red-600/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 px-3 py-1.5 rounded-xl font-bold transition">
+          <i class="fa-solid fa-lock ml-1"></i> قفل لوحة الأدمن
+        </button>
+      </div>
+    </div>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- ADMIN TAB 1: OVERVIEW & BACKUP -->
+      <section id="admin-sec-overview" class="space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-royal-900">مرحباً بك في لوحة إدارة El ta7rrer Coptic</h2>
+            <p class="text-sm text-slate-500 mt-1">أي إضافة أو تعديل تقوم به هنا يظهر فوراً في <strong>تطبيق المستخدم</strong>.</p>
+          </div>
+          <button onclick="switchAppMode('user')" class="px-4 py-2.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white text-sm font-bold shadow flex items-center gap-2">
+            <i class="fa-solid fa-eye text-gold-400"></i>
+            <span>معاينة تطبيق المستخدم الآن</span>
+          </button>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div id="admin-stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Quick Action Shortcuts -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+          <h3 class="text-lg font-bold text-royal-900">إضافة سريعة للمحتوى</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <button onclick="switchAdminTab('psalmody')" class="p-4 rounded-2xl bg-cream-50 hover:bg-gold-100 border border-gold-400/50 text-right transition group">
+              <i class="fa-solid fa-music text-2xl text-royal-900 mb-2 block group-hover:scale-110 transition"></i>
+              <span class="font-bold text-sm text-royal-900 block">+ إضافة لحن / إبصالية</span>
+              <span class="text-xs text-slate-500">عربي + قبطي معرب + قبطي + صوت</span>
+            </button>
+            <button onclick="switchAdminTab('books')" class="p-4 rounded-2xl bg-cream-50 hover:bg-gold-100 border border-gold-400/50 text-right transition group">
+              <i class="fa-solid fa-file-pdf text-2xl text-royal-900 mb-2 block group-hover:scale-110 transition"></i>
+              <span class="font-bold text-sm text-royal-900 block">+ إضافة كتاب أو PDF</span>
+              <span class="text-xs text-slate-500">تحديد الكاتب، المناسبة، نص أو PDF</span>
+            </button>
+            <button onclick="switchAdminTab('bible')" class="p-4 rounded-2xl bg-cream-50 hover:bg-gold-100 border border-gold-400/50 text-right transition group">
+              <i class="fa-solid fa-book-bible text-2xl text-royal-900 mb-2 block group-hover:scale-110 transition"></i>
+              <span class="font-bold text-sm text-royal-900 block">+ إضافة سفر / أصحاح</span>
+              <span class="text-xs text-slate-500">العهد القديم أو العهد الجديد</span>
+            </button>
+            <button onclick="switchAdminTab('gallery')" class="p-4 rounded-2xl bg-cream-50 hover:bg-gold-100 border border-gold-400/50 text-right transition group">
+              <i class="fa-solid fa-image text-2xl text-royal-900 mb-2 block group-hover:scale-110 transition"></i>
+              <span class="font-bold text-sm text-royal-900 block">+ رفع صورة / أيقونة</span>
+              <span class="text-xs text-slate-500">إثراء معرض الصور القبطي</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+          <h3 class="text-lg font-bold text-royal-900">النسخ الاحتياطي ونقل البيانات</h3>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="exportJsonBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2">
+              <i class="fa-solid fa-download"></i> تصدير نسخة احتياطية (JSON)
+            </button>
+            <label class="px-4 py-2.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white text-xs font-bold flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-upload"></i> استيراد نسخة احتياطية (JSON)
+              <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden">
+            </label>
+            <button onclick="resetToFactoryData()" class="px-4 py-2.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-800 text-xs font-bold flex items-center gap-2">
+              <i class="fa-solid fa-rotate-left"></i> استعادة البيانات الافتراضية
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 2: MANAGE PSALMODY & AUDIO -->
+      <section id="admin-sec-psalmody" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+          <h3 id="admin-hymn-form-title" class="text-lg font-extrabold text-royal-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-circle-plus text-gold-500"></i>
+            <span>إضافة / تعديل لحن في الأبصالمودية</span>
+          </h3>
+
+          <form onsubmit="saveAdminHymn(event)" class="space-y-4">
+            <input type="hidden" id="edit-hymn-id">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">اسم اللحن أو الإبصالية *</label>
+                <input type="text" id="ahymn-title" required placeholder="مثال: لحن إفلوجيمينوس / ثيؤطوكية الأحد" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">المناسبة الطقسية *</label>
+                <input type="text" id="ahymn-occasion" list="occasions-list" required placeholder="مثال: سنوي، كيهكي، الصوم الكبير..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <datalist id="occasions-list">
+                  <option value="سنوي">
+                  <option value="كيهكي">
+                  <option value="الصوم الكبير">
+                  <option value="أسبوع الآلام">
+                  <option value="القيامة والخماسين">
+                  <option value="الأعياد السيدية">
+                </datalist>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">1. النص العربي *</label>
+                <textarea id="ahymn-ar" rows="5" required placeholder="اكتب النص العربي..." class="w-full border border-slate-300 rounded-xl p-3 text-sm font-arabic-liturgical"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">2. النص القبطي المعرب *</label>
+                <textarea id="ahymn-coptic-ar" rows="5" required placeholder="اكتب النطق القبطي بحروف عربية..." class="w-full border border-slate-300 rounded-xl p-3 text-sm font-arabic-liturgical"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">3. النص القبطي (Coptic)</label>
+                <textarea id="ahymn-coptic" rows="5" dir="ltr" placeholder="Ⲉⲩⲗⲟⲅⲏⲙⲉⲛⲟⲥ..." class="w-full border border-slate-300 rounded-xl p-3 text-sm font-coptic-text"></textarea>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-cream-50 border border-cream-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1"><i class="fa-solid fa-file-audio ml-1 text-gold-600"></i> رفع ملف صوتي من جهازك (MP3 / WAV)</label>
+                <input type="file" id="ahymn-audio-file" accept="audio/*" class="w-full text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-royal-900 file:text-white file:font-bold">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1"><i class="fa-solid fa-link ml-1 text-gold-600"></i> أو رابط ملف صوتي مباشر (URL)</label>
+                <input type="url" id="ahymn-audio-url" placeholder="https://example.com/hymn.mp3" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-bold text-sm shadow">
+                <i class="fa-solid fa-floppy-disk ml-1"></i> حفظ اللحن
+              </button>
+              <button type="button" onclick="resetAdminHymnForm()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm">
+                مسح الحقول
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Existing Hymns Table -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+          <h3 class="text-lg font-bold text-royal-900">الألحان المسجلة حالياً</h3>
+          <div id="admin-hymns-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 3: MANAGE BOOKS & PDF -->
+      <section id="admin-sec-books" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+          <h3 id="admin-book-form-title" class="text-lg font-extrabold text-royal-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-book-medical text-gold-500"></i>
+            <span>إضافة / تعديل كتاب (نصي أو PDF)</span>
+          </h3>
+
+          <form onsubmit="saveAdminBook(event)" class="space-y-4">
+            <input type="hidden" id="edit-book-id">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">عنوان الكتاب *</label>
+                <input type="text" id="abook-title" required placeholder="مثال: تجسد الكلمة" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">اسم الكاتب / الأب *</label>
+                <input type="text" id="abook-author" list="authors-list" required placeholder="مثال: البابا شنودة الثالث" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <datalist id="authors-list">
+                  <option value="البابا شنودة الثالث">
+                  <option value="القديس أثناسيوس الرسولي">
+                  <option value="القمص تادرس يعقوب ملطي">
+                  <option value="القديس يوحنا ذهبي الفم">
+                  <option value="الأنبا غريغوريوس">
+                </datalist>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">المناسبة / التصنيف *</label>
+                <input type="text" id="abook-occasion" list="book-occasions-list" required placeholder="مثال: الصوم الكبير، لاهوت وعقيدة" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <datalist id="book-occasions-list">
+                  <option value="لاهوت وعقيدة">
+                  <option value="عيد الميلاد والتجسد">
+                  <option value="الصوم الكبير والقيامة">
+                  <option value="حياة روحية وتأملات">
+                  <option value="طقوس وألحان">
+                </datalist>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-royal-900 mb-1">نبذة عن الكتاب</label>
+              <input type="text" id="abook-desc" placeholder="وصف مختصر يظهر للمستخدم..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+            </div>
+
+            <div class="p-4 rounded-xl bg-cream-50 border border-cream-200 space-y-3">
+              <div class="flex flex-wrap gap-6">
+                <label class="flex items-center gap-2 text-sm font-bold cursor-pointer">
+                  <input type="radio" name="adminBookFormat" value="text" checked onchange="toggleAdminBookFormat()" class="accent-royal-900">
+                  <span>كتابة نصية داخل التطبيق</span>
+                </label>
+                <label class="flex items-center gap-2 text-sm font-bold cursor-pointer">
+                  <input type="radio" name="adminBookFormat" value="pdf" onchange="toggleAdminBookFormat()" class="accent-royal-900">
+                  <span>ملف PDF (رفع ملف أو رابط)</span>
+                </label>
+              </div>
+
+              <div id="abook-text-wrapper">
+                <label class="block text-xs font-bold text-royal-900 mb-1">نص الكتاب:</label>
+                <textarea id="abook-content" rows="6" placeholder="اكتب فصول ومحتوى الكتاب هنا..." class="w-full border border-slate-300 rounded-xl p-3 text-sm font-arabic-liturgical"></textarea>
+              </div>
+
+              <div id="abook-pdf-wrapper" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-royal-900 mb-1">رفع ملف PDF من جهازك:</label>
+                  <input type="file" id="abook-pdf-file" accept="application/pdf" class="w-full text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-royal-900 file:text-white file:font-bold">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-royal-900 mb-1">أو رابط PDF مباشر (URL):</label>
+                  <input type="url" id="abook-pdf-url" placeholder="https://example.com/book.pdf" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-bold text-sm shadow">
+                <i class="fa-solid fa-floppy-disk ml-1"></i> حفظ الكتاب
+              </button>
+              <button type="button" onclick="resetAdminBookForm()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm">
+                مسح الحقول
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+          <h3 class="text-lg font-bold text-royal-900">الكتب المسجلة في المكتبة</h3>
+          <div id="admin-books-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 4: MANAGE HOLY BIBLE -->
+      <section id="admin-sec-bible" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+          <h3 class="text-lg font-extrabold text-royal-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-plus-circle text-gold-500"></i>
+            <span>إضافة سفر أو أصحاح جديد للكتاب المقدس</span>
+          </h3>
+
+          <form onsubmit="saveAdminBible(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">العهد *</label>
+                <select id="abible-testament" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                  <option value="old">العهد القديم</option>
+                  <option value="new">العهد الجديد</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">اسم السفر *</label>
+                <input type="text" id="abible-book" required placeholder="مثال: سفر المزامير / إنجيل لوقا" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">عنوان الأصحاح *</label>
+                <input type="text" id="abible-chapter" required placeholder="مثال: المزمور التسعون / الأصحاح الثاني" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-royal-900 mb-1">الآيات (اكتب كل آية في سطر مستقل) *</label>
+              <textarea id="abible-verses" rows="6" required placeholder="1 السَّاكِنُ فِي سِتْرِ الْعَلِيِّ فِي ظِلِّ الْقَدِيرِ يَبِيتُ.&#10;2 أَقُولُ لِلرَّبِّ: «مَلْجَإِي وَحِصْنِي. إِلهِي فَأَتَّكِلُ عَلَيْهِ»." class="w-full border border-slate-300 rounded-xl p-3 text-sm font-arabic-liturgical"></textarea>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-bold text-sm shadow">
+              <i class="fa-solid fa-plus ml-1"></i> إضافة الأصحاح
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+          <h3 class="text-lg font-bold text-royal-900">الأسفار والأصحاحات المتاحة</h3>
+          <div id="admin-bible-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 5: MANAGE GALLERY -->
+      <section id="admin-sec-gallery" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+          <h3 class="text-lg font-extrabold text-royal-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up text-gold-500"></i>
+            <span>إضافة صورة أو أيقونة للمعرض</span>
+          </h3>
+
+          <form onsubmit="saveAdminGallery(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">عنوان الصورة / الأيقونة *</label>
+                <input type="text" id="agallery-title" required placeholder="مثال: أيقونة السيدة العذراء والطفل يسوع" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">التصنيف *</label>
+                <input type="text" id="agallery-cat" list="gallery-cats-list" required placeholder="مثال: أيقونات قبطية، مخطوطات، كنائس" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+                <datalist id="gallery-cats-list">
+                  <option value="أيقونات قبطية">
+                  <option value="مخطوطات">
+                  <option value="كنائس وأديرة">
+                  <option value="مناسبات كنسية">
+                </datalist>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-royal-900 mb-1">وصف الصورة</label>
+              <input type="text" id="agallery-desc" placeholder="شرح مختصر للأيقونة..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm">
+            </div>
+            <div class="p-4 rounded-xl bg-cream-50 border border-cream-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">اختر صورة من جهازك:</label>
+                <input type="file" id="agallery-file" accept="image/*" class="w-full text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-royal-900 file:text-white file:font-bold">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-royal-900 mb-1">أو رابط صورة مباشر (URL):</label>
+                <input type="url" id="agallery-url" placeholder="https://example.com/icon.jpg" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-bold text-sm shadow">
+              <i class="fa-solid fa-image ml-1"></i> حفظ الصورة
+            </button>
+          </form>
+        </div>
+
+        <div id="admin-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== PERSISTENT AUDIO PLAYER BAR ==================== -->
+  <div class="fixed bottom-0 inset-x-0 bg-royal-950 text-white border-t-2 border-gold-500 shadow-2xl z-40 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-[200px]">
+        <div id="player-disc" class="w-10 h-10 rounded-full bg-gold-500/20 border border-gold-500 flex items-center justify-center text-gold-400">
+          <i class="fa-solid fa-music"></i>
+        </div>
+        <div>
+          <h4 id="player-title" class="text-sm font-bold text-gold-400 line-clamp-1">اختر لحناً للاستماع</h4>
+          <p id="player-subtitle" class="text-xs text-slate-300">مشغل صوتيات El ta7rrer Coptic</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 flex-grow max-w-xl">
+        <button onclick="togglePlayPause()" id="player-play-btn" class="w-10 h-10 rounded-full bg-gold-500 text-royal-950 flex items-center justify-center font-bold hover:bg-gold-400 transition shadow">
+          <i class="fa-solid fa-play"></i>
+        </button>
+        <span id="player-time-cur" class="text-xs font-mono text-slate-300 w-10 text-center">0:00</span>
+        <input type="range" id="player-seek" value="0" min="0" max="100" oninput="seekAudio(this.value)" class="flex-grow accent-gold-500 h-1.5 bg-white/20 rounded-lg cursor-pointer">
+        <span id="player-time-dur" class="text-xs font-mono text-slate-300 w-10 text-center">0:00</span>
+      </div>
+
+      <div class="hidden md:block">
+        <span id="player-badge" class="text-xs px-3 py-1 rounded-full bg-white/10 text-gold-400 border border-gold-500/30">
+          جاهز للتشغيل
+        </span>
+      </div>
+    </div>
+    <audio id="html5-audio" class="hidden"></audio>
+  </div>
+
+  <!-- ==================== BOOK / PDF READER MODAL ==================== -->
+  <div id="book-reader-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-6">
+    <div class="bg-cream-50 w-full max-w-5xl h-[90vh] rounded-3xl shadow-2xl border-2 border-gold-500 flex flex-col overflow-hidden">
+      <div class="bg-royal-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 id="modal-book-title" class="text-lg font-extrabold text-gold-400">عنوان الكتاب</h3>
+          <p id="modal-book-meta" class="text-xs text-slate-300">الكاتب • المناسبة</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="changeReaderFont(2)" id="btn-reader-plus" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">A+</button>
+          <button onclick="changeReaderFont(-2)" id="btn-reader-minus" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">A-</button>
+          <a id="btn-reader-download" href="#" download target="_blank" class="hidden px-3 py-1 rounded-lg bg-gold-500 text-royal-950 text-xs font-bold">
+            <i class="fa-solid fa-download ml-1"></i> تحميل PDF
+          </a>
+          <button onclick="closeBookModal()" class="w-9 h-9 rounded-xl bg-red-600/80 hover:bg-red-600 text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div id="modal-book-body" class="flex-grow overflow-y-auto bg-white"></div>
+    </div>
+  </div>
+
+  <!-- ==================== IMAGE LIGHTBOX MODAL ==================== -->
+  <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 bg-black/90 z-50 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="max-w-4xl w-full bg-royal-950 rounded-2xl overflow-hidden border border-gold-500 shadow-2xl">
+      <div class="relative bg-black flex items-center justify-center max-h-[75vh]">
+        <img id="lb-img" src="" alt="" class="max-h-[75vh] w-auto object-contain">
+        <button onclick="closeLightbox()" class="absolute top-3 left-3 w-10 h-10 rounded-full bg-black/70 text-white hover:bg-red-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 text-white">
+        <span id="lb-cat" class="text-[11px] bg-gold-500 text-royal-950 font-bold px-2.5 py-0.5 rounded-full"></span>
+        <h3 id="lb-title" class="text-lg font-bold text-gold-400 mt-1"></h3>
+        <p id="lb-desc" class="text-sm text-slate-300 mt-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const STORAGE_KEY = 'el_ta7rrer_coptic_dual_v1';
+    const ADMIN_PIN = '1234';
+
+    const DEFAULT_DATA = {
+      bible: [
+        {
+          id: 'b1',
+          testament: 'new',
+          book: 'إنجيل يوحنا',
+          chapter: 'الأصحاح الأول (في البدء كان الكلمة)',
+          verses: [
+            '1 فِي الْبَدْءِ كَانَ الْكَلِمَةُ، وَالْكَلِمَةُ كَانَ عِنْدَ اللهِ، وَكَانَ الْكَلِمَةُ اللهَ.',
+            '2 هذَا كَانَ فِي الْبَدْءِ عِنْدَ اللهِ.',
+            '3 كُلُّ شَيْءٍ بِهِ كَانَ، وَبِغَيْرِهِ لَمْ يَكُنْ شَيْءٌ مِمَّا كَانَ.',
+            '4 فِيهِ كَانَتِ الْحَيَاةُ، وَالْحَيَاةُ كَانَتْ نُورَ النَّاسِ.',
+            '5 وَالنُّورُ يُضِيءُ فِي الظُّلْمَةِ، وَالظُّلْمَةُ لَمْ تُدْرِكْهُ.',
+            '14 وَالْكَلِمَةُ صَارَ جَسَدًا وَحَلَّ بَيْنَنَا، وَرَأَيْنَا مَجْدَهُ، مَجْدًا كَمَا لِوَحِيدٍ مِنَ الآبِ، مَمْلُوءًا نِعْمَةً وَحَقًّا.'
+          ]
+        },
+        {
+          id: 'b2',
+          testament: 'old',
+          book: 'سفر المزامير',
+          chapter: 'المزمور الخمسون (ارحمني يا الله)',
+          verses: [
+            '1 اِرْحَمْنِي يَا اللهُ حَسَبَ رَحْمَتِكَ. حَسَبَ كَثْرَةِ رَأْفَتِكَ امْحُ مَعَاصِيَّ.',
+            '2 اغْسِلْنِي كَثِيرًا مِنْ إِثْمِي، وَمِنْ خَطِيَّتِي طَهِّرْنِي.',
+            '7 طَهِّرْنِي بِالزُّوفَا فَأَطْهُرَ. اغْسِلْنِي فَأَبْيَضَّ أَكْثَرَ مِنَ الثَّلْجِ.',
+            '10 قَلْبًا نَقِيًّا اخْلُقْ فِيَّ يَا اللهُ، وَرُوحًا مُسْتَقِيمًا جَدِّدْ فِي دَاخِلِي.',
+            '11 لاَ تَطْرَحْنِي مِنْ قُدَّامِ وَجْهِكَ، وَرُوحَكَ الْقُدُّوسَ لاَ تَنْزِعْهُ مِنِّي.'
+          ]
+        },
+        {
+          id: 'b3',
+          testament: 'old',
+          book: 'سفر التكوين',
+          chapter: 'الأصحاح الأول (خلقة العالم)',
+          verses: [
+            '1 فِي الْبَدْءِ خَلَقَ اللهُ السَّمَاوَاتِ وَالأَرْضَ.',
+            '2 وَكَانَتِ الأَرْضُ خَرِبَةً وَخَالِيَةً، وَعَلَى وَجْهِ الْغَمْرِ ظُلْمَةٌ، وَرُوحُ اللهِ يَرِفُّ عَلَى وَجْهِ الْمِيَاهِ.',
+            '3 وَقَالَ اللهُ: «لِيَكُنْ نُورٌ»، فَكَانَ نُورٌ.'
+          ]
+        }
+      ],
+      psalmody: [
+        {
+          id: 'h1',
+          title: 'لحن إفلوجيمينوس (مبارك الآتي)',
+          occasion: 'الأعياد السيدية',
+          arabic: 'مبارك الآتي باسم الرب. هلليلويا هلليلويا هلليلويا. يا ربنا يسوع المسيح ابن الله الحي، اسمعنا وارحمنا.',
+          copticArabic: 'إفلوجيمينوس أو إيرخومينوس إن أونوماتي كيريو: الليلويا الليلويا الليلويا. باشويس إيسوس بي إخرستوس إبشيري إم إفنوتي إت أونخ: سوتيم إيرون أووه ناي نان.',
+          coptic: 'Ⲉⲩⲗⲟⲅⲏⲙⲉⲛⲟⲥ ⲟ̀ ⲉⲣⲭⲟⲙⲉⲛⲟⲥ ⲉⲛ ⲟ̀ⲛⲟⲙⲁⲧⲓ Ⲕⲩⲣⲓⲟⲩ: Ⲁⲗⲗⲏⲗⲟⲩⲓⲁ. Ⲡⲁϭⲟⲓⲥ Ⲓⲏⲥⲟⲩⲥ Ⲡⲓⲭ̀ⲣⲓⲥⲧⲟⲥ Ⲡ̀ϣⲏⲣⲓ ⲙ̀Ⲫ̀ⲛⲟⲩϯ ⲉⲧⲟⲛϧ: ⲥⲱⲧⲉⲙ ⲉ̀ⲣⲟⲛ ⲟⲩⲟϩ ⲛⲁⲓ ⲛⲁⲛ.',
+          audioUrl: '',
+          synthNotes: [293.66, 329.63, 392.00, 440.00, 392.00, 329.63]
+        },
+        {
+          id: 'h2',
+          title: 'الهوس الأول (تسبحة موسى النبي)',
+          occasion: 'سنوي',
+          arabic: 'فلنسبح الرب لأنه بالمجد قد تمجد، الفرس وراكبه طرحهما في البحر. معيناً وستيراً صار لي للخلاص، هذا هو إلهي فأمجده، إله أبي فأرفعه.',
+          copticArabic: 'تين ثيؤف إم إبشويس جيه خين أو أوأو غار آف تشي أوأو: أو إهثو نيم بي إت تاليت إيروف آف فيربو إي إفيوم. أو فويثوس نيم أو ريف هوفس آف شوبي ني إي أو سوتيريا: فاي بيه با نوتي تينا تي أوأو ناف.',
+          coptic: 'Ⲧⲉⲛⲑⲱⲟⲩⲧ ⲙ̀Ⲡ̀ϭⲟⲓⲥ ϫⲉ ϧⲉⲛ ⲟⲩⲱ̀ⲟⲩ ⲅⲁⲣ ⲁϥϭⲓⲱ̀ⲟⲩ: ⲟⲩϩ̀ⲑⲟ ⲛⲉⲙ ⲡⲉⲧⲧⲁⲗⲏⲟⲩⲧ ⲉ̀ⲣⲟϥ ⲁϥⲃⲉⲣⲃⲱⲣⲟⲩ ⲉ̀ⲫ̀ⲓⲟⲙ. Ⲟⲩⲃⲟⲏ̀ⲑⲟⲥ ⲛⲉⲙ ⲟⲩⲣⲉϥϩⲱⲃⲥ ⲁϥϣⲱⲡⲓ ⲛⲏⲓ ⲉⲩⲥⲱⲧⲏⲣⲓⲁ.',
+          audioUrl: '',
+          synthNotes: [261.63, 293.66, 329.63, 349.23, 392.00, 349.23]
+        },
+        {
+          id: 'h3',
+          title: 'ثيؤطوكية الأحد (السلام لك يا مريم)',
+          occasion: 'كيهكي',
+          arabic: 'السلام لك يا مريم الحمامة الحسنة، التي ولدت لنا الله الكلمة. أنت هي زهرة البخور المختارة التي أينعت من أصل رؤساء الآباء والأنبياء.',
+          copticArabic: 'شيريه نيه ماريا تي إتشرومبي إثنيسوس: ثي إيطاس ميس نان إم إفنوتي بي لوغوس. إنثو تيه تي إهريري إنتيه بي إستوي نوفي: ثي إيطاس فيري إيفول خين إثنوني إنتيه ني باتريارشيس.',
+          coptic: 'Ⲭⲉⲣⲉ ⲛⲉ Ⲙⲁⲣⲓⲁ ϯϭⲣⲟⲙⲡⲓ ⲉⲑⲛⲉⲥⲱⲥ: ⲑⲏⲉ̀ⲧⲁⲥⲙⲓⲥⲓ ⲛⲁⲛ ⲙ̀Ⲫ̀ⲛⲟⲩϯ ⲡⲓⲗⲟⲅⲟⲥ. Ⲛ̀ⲑⲟ ⲧⲉ ϯϩ̀ⲣⲏⲣⲓ ⲛ̀ⲧⲉ ⲡⲓⲥ̀ⲑⲟⲓⲛⲟⲩϥⲓ.',
+          audioUrl: '',
+          synthNotes: [329.63, 392.00, 440.00, 493.88, 440.00, 392.00]
+        }
+      ],
+      books: [
+        {
+          id: 'bk1',
+          title: 'تجسد الكلمة (De Incarnatione)',
+          author: 'القديس أثناسيوس الرسولي',
+          occasion: 'عيد الميلاد والتجسد',
+          format: 'text',
+          description: 'شرح آبائي عميق لسر تجسد ابن الله الوحيد وخلاص البشرية من الموت والفساد.',
+          content: `الفصل الأول: الخلق والسقوط\n\nخلق الله الإنسان على صورته ومثاله لكي يحيا في شركة دائمة مع خالقه. وعندما دخل الموت إلى العالم بحسد إبليس، لم يترك الله خليقته تهلك، بل دبر الخلاص بتجسد الكلمة ذاته.\n\nالفصل الثاني: تجديد الصورة الإلهية\n\nكما أن الصورة المرسومة على لوح خشبي إذا تلوثت يحتاج الرسام إلى حضور الأصل ليعيد رسمها من جديد، هكذا أتى كلمة الله، صورة الآب، ليجدد صورته فينا.`
+        },
+        {
+          id: 'bk2',
+          title: 'حياة التوبة والنقاوة',
+          author: 'البابا شنودة الثالث',
+          occasion: 'الصوم الكبير والقيامة',
+          format: 'text',
+          description: 'تأملات روحية في طريق التوبة، الرجوع إلى الله، ونقاوة القلب.',
+          content: `الباب الأول: معنى التوبة الحقيقية\n\nالتوبة هي رجوع إلى الله من كل القلب، وترك للخطية، وبداية حياة جديدة بنعمة الروح القدس. إنها ليست مجرد شعور بالندم، بل إرادة مقدسة تتحد بنعمة الله.\n\nالباب الثاني: الرجاء في مراحم الله\n\nلا تيأس مهما سقطت، فباب مراحم الله مفتوح دائماً للتائبين.`
+        },
+        {
+          id: 'bk3',
+          title: 'تأملات في أعياد القيامة والخماسين',
+          author: 'القمص تادرس يعقوب ملطي',
+          occasion: 'الصوم الكبير والقيامة',
+          format: 'text',
+          description: 'دراسة روحية وآبائية في بهجة القيامة وقوة الحياة الجديدة في المسيح.',
+          content: `مقدمة في بهجة القيامة\n\nبقيامة السيد المسيح انفتحت أبواب الفردوس، وتحول الحزن إلى فرح سماوي لا ينتزع منا. تعيش الكنيسة طوال فترة الخماسين المقدسة في تسبحة مفرحة تعلن نصرة الحياة على الموت.`
+        },
+        {
+          id: 'bk4',
+          title: 'مرجع الألحان والطقوس القبطية (PDF)',
+          author: 'القمص تادرس يعقوب ملطي',
+          occasion: 'طقوس وألحان',
+          format: 'pdf',
+          description: 'ملف PDF يعرض ترتيب الألحان والمناسبات الكنسية على مدار السنة القبطية.',
+          pdfUrl: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
+        }
+      ],
+      gallery: [
+        {
+          id: 'g1',
+          title: 'أيقونة السيد المسيح الضابط الكل (Pantocrator)',
+          category: 'أيقونات قبطية',
+          description: 'أيقونة قبطية تقليدية تُظهر السيد المسيح ممسكاً بالإنجيل المقدس ومباركاً بيده اليمنى.',
+          url: 'https://images.unsplash.com/photo-1548625149-fc4a29cf7092?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 'g2',
+          title: 'الكنيسة القبطية والعمارة الأثرية',
+          category: 'كنائس وأديرة',
+          description: 'منظر داخلي يعكس روحانية الكنائس القبطية الأثرية والأقواس المعمارية التاريخية.',
+          url: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 'g3',
+          title: 'المخطوطات القبطية القديمة',
+          category: 'مخطوطات',
+          description: 'نماذج من المخطوطات الديرية المكتوبة بالخط القبطي والعربي.',
+          url: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=900&q=80'
+        }
+      ]
+    };
+
+    // State
+    let appData = loadData();
+    let currentAppMode = 'user'; // 'user' | 'admin'
+    let isAdminAuthenticated = false;
+    let userBibleTestament = 'all';
+    let selectedUserBibleId = appData.bible[0]?.id || null;
+    let userPsalmodyOccasion = 'الكل';
+    let hymnFontSize = 20;
+    let userBookGroup = 'author'; // 'author' | 'occasion'
+    let userBookFilter = 'الكل';
+    let userGalleryCat = 'الكل';
+    let readerFontSize = 18;
+
+    // Audio State
+    let currentTrack = null;
+    let isPlaying = false;
+    let synthInterval = null;
+    let synthProgress = 0;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('تم الحفظ في الجلسة الحالية (الملف كبير للتخزين الدائم)', 'warning');
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'warning' ? 'bg-amber-600' : 'bg-royal-900';
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-xl border border-gold-500 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all`;
+      el.innerHTML = `<i class="fa-solid fa-circle-check text-gold-400"></i><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    // ==================== APP SWITCHING (USER APP VS ADMIN APP) ====================
+    function showPortalLauncher() {
+      document.getElementById('portal-launcher').classList.remove('hidden');
+      document.getElementById('portal-launcher').classList.add('flex');
+    }
+
+    function launchApp(mode) {
+      document.getElementById('portal-launcher').classList.add('hidden');
+      document.getElementById('portal-launcher').classList.remove('flex');
+      switchAppMode(mode);
+    }
+
+    function switchAppMode(mode) {
+      currentAppMode = mode;
+      const btnUser = document.getElementById('btn-mode-user');
+      const btnAdmin = document.getElementById('btn-mode-admin');
+      const badge = document.getElementById('current-app-badge');
+      const userContainer = document.getElementById('user-app-container');
+      const adminContainer = document.getElementById('admin-app-container');
+      const loginScreen = document.getElementById('admin-login-screen');
+
+      if (mode === 'user') {
+        btnUser.classList.add('bg-gold-500', 'text-royal-950', 'shadow');
+        btnUser.classList.remove('text-slate-300');
+        btnAdmin.classList.remove('bg-gold-500', 'text-royal-950', 'shadow');
+        btnAdmin.classList.add('text-slate-300');
+
+        badge.textContent = 'تطبيق المستخدم';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+
+        userContainer.classList.remove('hidden');
+        adminContainer.classList.add('hidden');
+        loginScreen.classList.add('hidden');
+        loginScreen.classList.remove('flex');
+        renderUserApp();
+      } else {
+        btnAdmin.classList.add('bg-gold-500', 'text-royal-950', 'shadow');
+        btnAdmin.classList.remove('text-slate-300');
+        btnUser.classList.remove('bg-gold-500', 'text-royal-950', 'shadow');
+        btnUser.classList.add('text-slate-300');
+
+        badge.textContent = 'تطبيق الأدمن';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/40';
+
+        userContainer.classList.add('hidden');
+        if (isAdminAuthenticated) {
+          loginScreen.classList.add('hidden');
+          loginScreen.classList.remove('flex');
+          adminContainer.classList.remove('hidden');
+          renderAdminApp();
+        } else {
+          adminContainer.classList.add('hidden');
+          loginScreen.classList.remove('hidden');
+          loginScreen.classList.add('flex');
+        }
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin === ADMIN_PIN) {
+        isAdminAuthenticated = true;
+        document.getElementById('admin-pin-input').value = '';
+        showToast('تم تسجيل الدخول إلى تطبيق الأدمن بنجاح');
+        switchAppMode('admin');
+      } else {
+        showToast('رمز الدخول غير صحيح (الرمز الافتراضي: 1234)', 'warning');
+      }
+    }
+
+    function quickAdminLogin() {
+      isAdminAuthenticated = true;
+      showToast('تم الدخول السريع إلى لوحة الأدمن');
+      switchAppMode('admin');
+    }
+
+    function logoutAdmin() {
+      isAdminAuthenticated = false;
+      showToast('تم قفل لوحة الأدمن');
+      switchAppMode('user');
+    }
+
+    // ==================== USER APP TABS & RENDERERS ====================
+    function switchUserTab(tab) {
+      ['bible', 'psalmody', 'books', 'gallery'].forEach(t => {
+        const sec = document.getElementById(`user-sec-${t}`);
+        const btn = document.getElementById(`utab-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-royal-900', 'text-white');
+          btn.classList.remove('text-royal-900', 'hover:bg-cream-100');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-royal-900', 'text-white');
+          btn.classList.add('text-royal-900', 'hover:bg-cream-100');
+        }
+      });
+    }
+
+    // 1. User Bible
+    function setUserBibleTestament(testament) {
+      userBibleTestament = testament;
+      ['all', 'old', 'new'].forEach(t => {
+        const btn = document.getElementById(`ubible-${t}`);
+        if (t === testament) {
+          btn.classList.add('bg-royal-900', 'text-white');
+          btn.classList.remove('text-royal-900');
+        } else {
+          btn.classList.remove('bg-royal-900', 'text-white');
+          btn.classList.add('text-royal-900');
+        }
+      });
+      renderUserBible();
+    }
+
+    function renderUserBible() {
+      const listEl = document.getElementById('user-bible-list');
+      const readerEl = document.getElementById('user-bible-reader');
+      const q = (document.getElementById('user-bible-search')?.value || '').trim().toLowerCase();
+
+      const filtered = appData.bible.filter(item => {
+        const matchT = userBibleTestament === 'all' || item.testament === userBibleTestament;
+        const matchQ = !q || item.book.toLowerCase().includes(q) || item.chapter.toLowerCase().includes(q) || item.verses.some(v => v.toLowerCase().includes(q));
+        return matchT && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">لا توجد نتائج مطابقة.</p>`;
+        readerEl.innerHTML = '';
+        return;
+      }
+
+      if (!filtered.some(b => b.id === selectedUserBibleId)) {
+        selectedUserBibleId = filtered[0].id;
+      }
+
+      listEl.innerHTML = filtered.map(b => {
+        const active = b.id === selectedUserBibleId;
+        return `
+          <div onclick="selectUserBible('${b.id}')" class="p-3 rounded-xl cursor-pointer border transition ${active ? 'bg-royal-900 text-white border-gold-500 shadow' : 'bg-cream-50 hover:bg-cream-100 text-royal-900 border-cream-200'}">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">${b.book}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full ${active ? 'bg-gold-500 text-royal-950 font-bold' : 'bg-white text-slate-500'}">
+                ${b.testament === 'old' ? 'عهد قديم' : 'عهد جديد'}
+              </span>
+            </div>
+            <p class="text-xs mt-1 ${active ? 'text-gold-400' : 'text-slate-500'}">${b.chapter}</p>
+          </div>
+        `;
+      }).join('');
+
+      const cur = appData.bible.find(b => b.id === selectedUserBibleId);
+      if (cur) {
+        readerEl.innerHTML = `
+          <div class="border-b-2 border-gold-500/40 pb-4 mb-6">
+            <span class="text-xs font-bold text-gold-600">${cur.testament === 'old' ? 'العهد القديم' : 'العهد الجديد'}</span>
+            <h3 class="text-2xl font-extrabold text-royal-900">${cur.book} — ${cur.chapter}</h3>
+          </div>
+          <div class="space-y-4 font-arabic-liturgical text-xl sm:text-2xl leading-loose text-royal-950">
+            ${cur.verses.map(v => `<p class="hover:bg-cream-50 px-3 py-1.5 rounded-xl transition">${v}</p>`).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function selectUserBible(id) {
+      selectedUserBibleId = id;
+      renderUserBible();
+    }
+
+    // 2. User Psalmody
+    function changeHymnFontSize(delta) {
+      hymnFontSize = Math.min(30, Math.max(15, hymnFontSize + delta));
+      renderUserPsalmody();
+    }
+
+    function renderUserPsalmody() {
+      const occEl = document.getElementById('user-psalmody-occasions');
+      const listEl = document.getElementById('user-psalmody-list');
+
+      const occasions = ['الكل', ...new Set(appData.psalmody.map(h => h.occasion))];
+      occEl.innerHTML = occasions.map(o => `
+        <button onclick="filterUserPsalmody('${o}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${o === userPsalmodyOccasion ? 'bg-royal-900 text-white' : 'bg-cream-100 text-royal-900 hover:bg-cream-200'}">
+          ${o}
+        </button>
+      `).join('');
+
+      const showAr = document.getElementById('ucol-ar').checked;
+      const showCopticAr = document.getElementById('ucol-coptic-ar').checked;
+      const showCoptic = document.getElementById('ucol-coptic').checked;
+      const cols = [showAr, showCopticAr, showCoptic].filter(Boolean).length || 1;
+      const gridCls = cols === 3 ? 'lg:grid-cols-3' : cols === 2 ? 'lg:grid-cols-2' : 'grid-cols-1';
+
+      const filtered = appData.psalmody.filter(h => userPsalmodyOccasion === 'الكل' || h.occasion === userPsalmodyOccasion);
+
+      listEl.innerHTML = filtered.map(h => {
+        const playingThis = currentTrack && currentTrack.id === h.id && isPlaying;
+        return `
+          <article class="bg-white rounded-2xl border border-cream-200 shadow-xs overflow-hidden">
+            <div class="bg-gradient-to-l from-royal-900 to-royal-950 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <button onclick="playHymn('${h.id}')" class="w-10 h-10 rounded-full bg-gold-500 text-royal-950 hover:bg-gold-400 flex items-center justify-center shadow transition shrink-0">
+                  <i class="fa-solid ${playingThis ? 'fa-pause' : 'fa-play'}"></i>
+                </button>
+                <div>
+                  <h3 class="font-bold text-base sm:text-lg text-gold-400">${h.title}</h3>
+                  <span class="text-xs text-slate-300"><i class="fa-solid fa-calendar-day ml-1 text-gold-500"></i>المناسبة: ${h.occasion}</span>
+                </div>
+              </div>
+              <span class="text-xs px-3 py-1 rounded-full bg-white/10 text-gold-400 border border-gold-500/30">
+                <i class="fa-solid fa-volume-high ml-1"></i> ${h.audioUrl ? 'تسجيل صوتي' : 'استماع للحن'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 ${gridCls} divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-cream-200">
+              ${showAr ? `
+                <div class="p-5 bg-white">
+                  <div class="text-xs font-bold text-royal-900 mb-2 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-royal-900"></span> عربي
+                  </div>
+                  <p style="font-size:${hymnFontSize}px" class="font-arabic-liturgical leading-relaxed text-royal-950 whitespace-pre-line">${h.arabic}</p>
+                </div>
+              ` : ''}
+              ${showCopticAr ? `
+                <div class="p-5 bg-cream-50/70">
+                  <div class="text-xs font-bold text-gold-600 mb-2 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-gold-500"></span> قبطي معرب
+                  </div>
+                  <p style="font-size:${hymnFontSize}px" class="font-arabic-liturgical leading-relaxed text-royal-950 whitespace-pre-line">${h.copticArabic}</p>
+                </div>
+              ` : ''}
+              ${showCoptic ? `
+                <div class="p-5 bg-white">
+                  <div class="text-xs font-bold text-royal-900 mb-2 flex items-center justify-end gap-1.5">
+                    <span>قبطي (Coptic)</span>
+                    <span class="w-2 h-2 rounded-full bg-royal-900"></span>
+                  </div>
+                  <p style="font-size:${Math.max(15, hymnFontSize - 2)}px" class="font-coptic-text leading-relaxed text-royal-900 text-left whitespace-pre-line">${h.coptic || '—'}</p>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function filterUserPsalmody(occ) {
+      userPsalmodyOccasion = occ;
+      renderUserPsalmody();
+    }
+
+    // 3. User Books (By Author vs By Occasion)
+    function setUserBookGroup(mode) {
+      userBookGroup = mode;
+      userBookFilter = 'الكل';
+      const bAuthor = document.getElementById('ubook-grp-author');
+      const bOcc = document.getElementById('ubook-grp-occasion');
+      if (mode === 'author') {
+        bAuthor.classList.add('bg-royal-900', 'text-white');
+        bAuthor.classList.remove('text-royal-900');
+        bOcc.classList.remove('bg-royal-900', 'text-white');
+        bOcc.classList.add('text-royal-900');
+      } else {
+        bOcc.classList.add('bg-royal-900', 'text-white');
+        bOcc.classList.remove('text-royal-900');
+        bAuthor.classList.remove('bg-royal-900', 'text-white');
+        bAuthor.classList.add('text-royal-900');
+      }
+      renderUserBooks();
+    }
+
+    function renderUserBooks() {
+      const pillsEl = document.getElementById('user-books-pills');
+      const gridEl = document.getElementById('user-books-grid');
+      const q = (document.getElementById('user-books-search')?.value || '').trim().toLowerCase();
+
+      const keys = userBookGroup === 'author'
+        ? ['الكل', ...new Set(appData.books.map(b => b.author))]
+        : ['الكل', ...new Set(appData.books.map(b => b.occasion))];
+
+      pillsEl.innerHTML = keys.map(k => `
+        <button onclick="filterUserBooks('${k}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${k === userBookFilter ? 'bg-gold-500 text-royal-950 shadow-2xs' : 'bg-cream-100 text-royal-900 hover:bg-cream-200'}">
+          ${k}
+        </button>
+      `).join('');
+
+      const filtered = appData.books.filter(b => {
+        const matchFilter = userBookFilter === 'الكل' || (userBookGroup === 'author' ? b.author === userBookFilter : b.occasion === userBookFilter);
+        const matchQ = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.occasion.toLowerCase().includes(q);
+        return matchFilter && matchQ;
+      });
+
+      gridEl.innerHTML = filtered.map(b => {
+        const isPdf = b.format === 'pdf';
+        return `
+          <div class="bg-white rounded-2xl border border-cream-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isPdf ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}">
+                  <i class="fa-solid ${isPdf ? 'fa-file-pdf' : 'fa-book-open'} ml-1"></i>
+                  ${isPdf ? 'كتاب PDF' : 'قراءة نصية'}
+                </span>
+                <span class="text-xs bg-cream-100 text-royal-900 px-2.5 py-1 rounded-lg font-bold">${b.occasion}</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-royal-900 mb-1">${b.title}</h3>
+              <p class="text-xs font-bold text-gold-600 mb-3"><i class="fa-solid fa-feather-pointed ml-1"></i>الكاتب: ${b.author}</p>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">${b.description || ''}</p>
+            </div>
+
+            <button onclick="openBookModal('${b.id}')" class="w-full py-2.5 px-4 rounded-xl bg-royal-900 hover:bg-gold-500 text-white hover:text-royal-950 text-sm font-bold transition flex items-center justify-center gap-2">
+              <i class="fa-solid ${isPdf ? 'fa-file-pdf' : 'fa-book-open-reader'}"></i>
+              <span>${isPdf ? 'فتح وقراءة ملف PDF' : 'قراءة الكتاب الآن'}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterUserBooks(val) {
+      userBookFilter = val;
+      renderUserBooks();
+    }
+
+    // 4. User Gallery
+    function renderUserGallery() {
+      const catsEl = document.getElementById('user-gallery-cats');
+      const gridEl = document.getElementById('user-gallery-grid');
+
+      const cats = ['الكل', ...new Set(appData.gallery.map(g => g.category))];
+      catsEl.innerHTML = cats.map(c => `
+        <button onclick="filterUserGallery('${c}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${c === userGalleryCat ? 'bg-royal-900 text-white' : 'bg-cream-100 text-royal-900 hover:bg-cream-200'}">
+          ${c}
+        </button>
+      `).join('');
+
+      const filtered = appData.gallery.filter(g => userGalleryCat === 'الكل' || g.category === userGalleryCat);
+      gridEl.innerHTML = filtered.map(img => `
+        <div onclick="openLightbox('${img.id}')" class="bg-white rounded-2xl border border-cream-200 overflow-hidden shadow-xs hover:shadow-lg transition cursor-pointer group">
+          <div class="relative h-56 bg-cream-100 overflow-hidden">
+            <img src="${img.url}" alt="${img.title}" onerror="this.src='https://placehold.co/600x400/1A2B4C/C59B27?text=El+ta7rrer+Coptic'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            <span class="absolute top-3 right-3 bg-royal-900/90 text-gold-400 text-[11px] font-bold px-2.5 py-1 rounded-full">${img.category}</span>
+          </div>
+          <div class="p-4">
+            <h3 class="font-bold text-royal-900 text-base">${img.title}</h3>
+            <p class="text-xs text-slate-500 mt-1 line-clamp-2">${img.description || ''}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterUserGallery(cat) {
+      userGalleryCat = cat;
+      renderUserGallery();
+    }
+
+    function renderUserApp() {
+      renderUserBible();
+      renderUserPsalmody();
+      renderUserBooks();
+      renderUserGallery();
+    }
+
+    // ==================== ADMIN APP TABS & CRUD ====================
+    function switchAdminTab(tab) {
+      ['overview', 'psalmody', 'books', 'bible', 'gallery'].forEach(t => {
+        const sec = document.getElementById(`admin-sec-${t}`);
+        const btn = document.getElementById(`atab-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-gold-500', 'text-royal-950');
+          btn.classList.remove('text-slate-300', 'hover:bg-white/10');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-gold-500', 'text-royal-950');
+          btn.classList.add('text-slate-300', 'hover:bg-white/10');
+        }
+      });
+      renderAdminApp();
+    }
+
+    function renderAdminApp() {
+      // Stats
+      const authorsCount = new Set(appData.books.map(b => b.author)).size;
+      document.getElementById('admin-stats-grid').innerHTML = `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-xs text-slate-500 font-bold">الألحان والإبصاليات</span>
+          <div class="text-3xl font-extrabold text-royal-900 mt-1">${appData.psalmody.length}</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-xs text-slate-500 font-bold">الكتب وملفات PDF</span>
+          <div class="text-3xl font-extrabold text-royal-900 mt-1">${appData.books.length} <span class="text-xs font-normal text-gold-600">(${authorsCount} كاتب)</span></div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-xs text-slate-500 font-bold">أصحاحات الكتاب المقدس</span>
+          <div class="text-3xl font-extrabold text-royal-900 mt-1">${appData.bible.length}</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <span class="text-xs text-slate-500 font-bold">الصور والأيقونات</span>
+          <div class="text-3xl font-extrabold text-royal-900 mt-1">${appData.gallery.length}</div>
+        </div>
+      `;
+
+      // Admin Hymns List
+      document.getElementById('admin-hymns-list').innerHTML = appData.psalmody.map(h => `
+        <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-sm text-royal-900">${h.title}</h4>
+            <p class="text-xs text-slate-500">المناسبة: ${h.occasion} • ${h.audioUrl ? 'يحتوي على ملف صوتي ✓' : 'نغمة افتراضية'}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="playHymn('${h.id}')" class="px-3 py-1.5 rounded-lg bg-gold-100 text-royal-900 text-xs font-bold"><i class="fa-solid fa-play"></i></button>
+            <button onclick="editAdminHymn('${h.id}')" class="px-3 py-1.5 rounded-lg bg-royal-900 text-white text-xs font-bold">تعديل</button>
+            <button onclick="deleteAdminItem('psalmody', '${h.id}')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Admin Books List
+      document.getElementById('admin-books-list').innerHTML = appData.books.map(b => `
+        <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-sm text-royal-900">${b.title} <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100">${b.format === 'pdf' ? 'PDF' : 'نصي'}</span></h4>
+            <p class="text-xs text-slate-500">الكاتب: ${b.author} • المناسبة: ${b.occasion}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openBookModal('${b.id}')" class="px-3 py-1.5 rounded-lg bg-cream-100 text-royal-900 text-xs font-bold">معاينة</button>
+            <button onclick="editAdminBook('${b.id}')" class="px-3 py-1.5 rounded-lg bg-royal-900 text-white text-xs font-bold">تعديل</button>
+            <button onclick="deleteAdminItem('books', '${b.id}')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Admin Bible List
+      document.getElementById('admin-bible-list').innerHTML = appData.bible.map(b => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-sm text-royal-900">${b.book} — ${b.chapter}</h4>
+            <p class="text-xs text-slate-500">${b.testament === 'old' ? 'العهد القديم' : 'العهد الجديد'} (${b.verses.length} آيات)</p>
+          </div>
+          <button onclick="deleteAdminItem('bible', '${b.id}')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">حذف</button>
+        </div>
+      `).join('');
+
+      // Admin Gallery Grid
+      document.getElementById('admin-gallery-grid').innerHTML = appData.gallery.map(g => `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+          <img src="${g.url}" alt="${g.title}" class="h-40 w-full object-cover">
+          <div class="p-3 flex items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-xs text-royal-900">${g.title}</h4>
+              <span class="text-[11px] text-slate-500">${g.category}</span>
+            </div>
+            <button onclick="deleteAdminItem('gallery', '${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Admin CRUD: Hymns
+    function saveAdminHymn(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-hymn-id').value;
+      const title = document.getElementById('ahymn-title').value.trim();
+      const occasion = document.getElementById('ahymn-occasion').value.trim();
+      const arabic = document.getElementById('ahymn-ar').value.trim();
+      const copticArabic = document.getElementById('ahymn-coptic-ar').value.trim();
+      const coptic = document.getElementById('ahymn-coptic').value.trim();
+      const fileInput = document.getElementById('ahymn-audio-file');
+      const urlInput = document.getElementById('ahymn-audio-url').value.trim();
+
+      let audioUrl = urlInput;
+      if (fileInput.files && fileInput.files[0]) {
+        audioUrl = URL.createObjectURL(fileInput.files[0]);
+      }
+
+      if (editId) {
+        const idx = appData.psalmody.findIndex(h => h.id === editId);
+        if (idx !== -1) {
+          appData.psalmody[idx] = {
+            ...appData.psalmody[idx],
+            title, occasion, arabic, copticArabic, coptic,
+            audioUrl: audioUrl || appData.psalmody[idx].audioUrl
+          };
+        }
+        showToast('تم تحديث اللحن بنجاح');
+      } else {
+        appData.psalmody.unshift({
+          id: 'h_' + Date.now(),
+          title, occasion, arabic, copticArabic, coptic, audioUrl,
+          synthNotes: [293.66, 329.63, 392.00, 440.00, 392.00]
+        });
+        showToast('تمت إضافة اللحن الجديد بنجاح');
+      }
+
+      saveData();
+      resetAdminHymnForm();
+      renderAdminApp();
+    }
+
+    function editAdminHymn(id) {
+      const h = appData.psalmody.find(x => x.id === id);
+      if (!h) return;
+      document.getElementById('edit-hymn-id').value = h.id;
+      document.getElementById('ahymn-title').value = h.title;
+      document.getElementById('ahymn-occasion').value = h.occasion;
+      document.getElementById('ahymn-ar').value = h.arabic;
+      document.getElementById('ahymn-coptic-ar').value = h.copticArabic;
+      document.getElementById('ahymn-coptic').value = h.coptic || '';
+      document.getElementById('ahymn-audio-url').value = h.audioUrl && !h.audioUrl.startsWith('blob:') ? h.audioUrl : '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('تم تحميل اللحن للتعديل');
+    }
+
+    function resetAdminHymnForm() {
+      document.getElementById('edit-hymn-id').value = '';
+      document.getElementById('ahymn-title').value = '';
+      document.getElementById('ahymn-occasion').value = '';
+      document.getElementById('ahymn-ar').value = '';
+      document.getElementById('ahymn-coptic-ar').value = '';
+      document.getElementById('ahymn-coptic').value = '';
+      document.getElementById('ahymn-audio-file').value = '';
+      document.getElementById('ahymn-audio-url').value = '';
+    }
+
+    // Admin CRUD: Books
+    function toggleAdminBookFormat() {
+      const val = document.querySelector('input[name="adminBookFormat"]:checked').value;
+      const tWrap = document.getElementById('abook-text-wrapper');
+      const pWrap = document.getElementById('abook-pdf-wrapper');
+      if (val === 'pdf') {
+        tWrap.classList.add('hidden');
+        pWrap.classList.remove('hidden');
+      } else {
+        tWrap.classList.remove('hidden');
+        pWrap.classList.add('hidden');
+      }
+    }
+
+    function saveAdminBook(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-book-id').value;
+      const title = document.getElementById('abook-title').value.trim();
+      const author = document.getElementById('abook-author').value.trim();
+      const occasion = document.getElementById('abook-occasion').value.trim();
+      const description = document.getElementById('abook-desc').value.trim();
+      const format = document.querySelector('input[name="adminBookFormat"]:checked').value;
+
+      let content = '';
+      let pdfUrl = '';
+
+      if (format === 'text') {
+        content = document.getElementById('abook-content').value.trim() || 'محتوى الكتاب...';
+      } else {
+        const pdfFile = document.getElementById('abook-pdf-file');
+        const pdfLink = document.getElementById('abook-pdf-url').value.trim();
+        if (pdfFile.files && pdfFile.files[0]) {
+          pdfUrl = URL.createObjectURL(pdfFile.files[0]);
+        } else {
+          pdfUrl = pdfLink || 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+        }
+      }
+
+      if (editId) {
+        const idx = appData.books.findIndex(b => b.id === editId);
+        if (idx !== -1) {
+          appData.books[idx] = {
+            ...appData.books[idx],
+            title, author, occasion, description, format,
+            content: format === 'text' ? content : appData.books[idx].content,
+            pdfUrl: format === 'pdf' ? (pdfUrl || appData.books[idx].pdfUrl) : ''
+          };
+        }
+        showToast('تم تعديل الكتاب بنجاح');
+      } else {
+        appData.books.unshift({
+          id: 'bk_' + Date.now(),
+          title, author, occasion, description, format, content, pdfUrl
+        });
+        showToast('تمت إضافة الكتاب إلى المكتبة');
+      }
+
+      saveData();
+      resetAdminBookForm();
+      renderAdminApp();
+    }
+
+    function editAdminBook(id) {
+      const b = appData.books.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('edit-book-id').value = b.id;
+      document.getElementById('abook-title').value = b.title;
+      document.getElementById('abook-author').value = b.author;
+      document.getElementById('abook-occasion').value = b.occasion;
+      document.getElementById('abook-desc').value = b.description || '';
+      document.querySelector(`input[name="adminBookFormat"][value="${b.format}"]`).checked = true;
+      toggleAdminBookFormat();
+      if (b.format === 'text') {
+        document.getElementById('abook-content').value = b.content || '';
+      } else {
+        document.getElementById('abook-pdf-url').value = b.pdfUrl && !b.pdfUrl.startsWith('blob:') ? b.pdfUrl : '';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('تم تحميل الكتاب للتعديل');
+    }
+
+    function resetAdminBookForm() {
+      document.getElementById('edit-book-id').value = '';
+      document.getElementById('abook-title').value = '';
+      document.getElementById('abook-author').value = '';
+      document.getElementById('abook-occasion').value = '';
+      document.getElementById('abook-desc').value = '';
+      document.getElementById('abook-content').value = '';
+      document.getElementById('abook-pdf-file').value = '';
+      document.getElementById('abook-pdf-url').value = '';
+    }
+
+    // Admin CRUD: Bible
+    function saveAdminBible(e) {
+      e.preventDefault();
+      const testament = document.getElementById('abible-testament').value;
+      const book = document.getElementById('abible-book').value.trim();
+      const chapter = document.getElementById('abible-chapter').value.trim();
+      const verses = document.getElementById('abible-verses').value.trim().split('\n').map(v => v.trim()).filter(Boolean);
+
+      appData.bible.unshift({ id: 'b_' + Date.now(), testament, book, chapter, verses });
+      saveData();
+      e.target.reset();
+      renderAdminApp();
+      showToast('تمت إضافة الأصحاح إلى الكتاب المقدس');
+    }
+
+    // Admin CRUD: Gallery
+    function saveAdminGallery(e) {
+      e.preventDefault();
+      const title = document.getElementById('agallery-title').value.trim();
+      const category = document.getElementById('agallery-cat').value.trim();
+      const description = document.getElementById('agallery-desc').value.trim();
+      const fileInput = document.getElementById('agallery-file');
+      const urlInput = document.getElementById('agallery-url').value.trim();
+
+      let url = urlInput || 'https://placehold.co/800x600/1A2B4C/C59B27?text=El+ta7rrer+Coptic';
+      if (fileInput.files && fileInput.files[0]) {
+        url = URL.createObjectURL(fileInput.files[0]);
+      }
+
+      appData.gallery.unshift({ id: 'g_' + Date.now(), title, category, description, url });
+      saveData();
+      e.target.reset();
+      renderAdminApp();
+      showToast('تمت إضافة الصورة للمعرض');
+    }
+
+    function deleteAdminItem(collection, id) {
+      appData[collection] = appData[collection].filter(item => item.id !== id);
+      saveData();
+      renderAdminApp();
+      showToast('تم حذف العنصر بنجاح');
+    }
+
+    // Backup & Restore
+    function exportJsonBackup() {
+      const str = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
+      const a = document.createElement('a');
+      a.href = str;
+      a.download = 'El_ta7rrer_Coptic_Data.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('تم تصدير ملف النسخة الاحتياطية');
+    }
+
+    function importJsonBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed.bible && parsed.psalmody && parsed.books && parsed.gallery) {
+            appData = parsed;
+            saveData();
+            renderAdminApp();
+            showToast('تم استيراد البيانات بنجاح!');
+          } else {
+            showToast('صيغة الملف غير مطابقة', 'warning');
+          }
+        } catch (err) {
+          showToast('حدث خطأ أثناء قراءة الملف', 'warning');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToFactoryData() {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveData();
+      renderAdminApp();
+      showToast('تمت استعادة البيانات الافتراضية للمكتبة');
+    }
+
+    // ==================== MODALS: BOOK/PDF READER & LIGHTBOX ====================
+    function openBookModal(bookId) {
+      const b = appData.books.find(x => x.id === bookId);
+      if (!b) return;
+
+      document.getElementById('modal-book-title').textContent = b.title;
+      document.getElementById('modal-book-meta').textContent = `الكاتب: ${b.author} • المناسبة: ${b.occasion}`;
+      const body = document.getElementById('modal-book-body');
+      const dlBtn = document.getElementById('btn-reader-download');
+      const plusBtn = document.getElementById('btn-reader-plus');
+      const minusBtn = document.getElementById('btn-reader-minus');
+
+      if (b.format === 'pdf') {
+        plusBtn.classList.add('hidden');
+        minusBtn.classList.add('hidden');
+        dlBtn.classList.remove('hidden');
+        dlBtn.href = b.pdfUrl;
+        body.className = 'flex-grow overflow-hidden bg-slate-800';
+        body.innerHTML = `<iframe src="${b.pdfUrl}" class="w-full h-full border-0" title="${b.title}"></iframe>`;
+      } else {
+        plusBtn.classList.remove('hidden');
+        minusBtn.classList.remove('hidden');
+        dlBtn.classList.add('hidden');
+        body.className = 'flex-grow overflow-y-auto p-6 sm:p-10 bg-white';
+        body.innerHTML = `<div id="book-text-body" style="font-size:${readerFontSize}px" class="max-w-3xl mx-auto font-arabic-liturgical leading-loose text-royal-950 whitespace-pre-line">${b.content}</div>`;
+      }
+
+      const modal = document.getElementById('book-reader-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function changeReaderFont(delta) {
+      readerFontSize = Math.min(32, Math.max(14, readerFontSize + delta));
+      const el = document.getElementById('book-text-body');
+      if (el) el.style.fontSize = `${readerFontSize}px`;
+    }
+
+    function closeBookModal() {
+      const modal = document.getElementById('book-reader-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openLightbox(id) {
+      const g = appData.gallery.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById('lb-img').src = g.url;
+      document.getElementById('lb-cat').textContent = g.category;
+      document.getElementById('lb-title').textContent = g.title;
+      document.getElementById('lb-desc').textContent = g.description || '';
+      const lb = document.getElementById('lightbox-modal');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('lightbox-modal');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    // ==================== GLOBAL AUDIO PLAYER ====================
+    const audioEl = document.getElementById('html5-audio');
+
+    function playHymn(hymnId) {
+      const h = appData.psalmody.find(x => x.id === hymnId);
+      if (!h) return;
+
+      if (currentTrack && currentTrack.id === h.id) {
+        togglePlayPause();
+        return;
+      }
+
+      stopAudio();
+      currentTrack = h;
+      document.getElementById('player-title').textContent = h.title;
+      document.getElementById('player-subtitle').textContent = `الأبصالمودية • ${h.occasion}`;
+
+      if (h.audioUrl) {
+        audioEl.src = h.audioUrl;
+        audioEl.play().then(() => {
+          isPlaying = true;
+          updateAudioUI();
+        }).catch(() => startSynthMelody(h));
+        document.getElementById('player-badge').textContent = 'ملف صوتي مرفق';
+      } else {
+        startSynthMelody(h);
+        document.getElementById('player-badge').textContent = 'نغمة كنسية استرشادية';
+      }
+    }
+
+    function startSynthMelody(h) {
+      isPlaying = true;
+      synthProgress = 0;
+      updateAudioUI();
+      const notes = h.synthNotes || [293.66, 329.63, 392.00, 329.63];
+      let i = 0;
+
+      const tick = () => {
+        if (!isPlaying) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(notes[i % notes.length], ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.85);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.9);
+        } catch (e) {}
+        i++;
+        synthProgress = Math.min(100, synthProgress + 5);
+        document.getElementById('player-seek').value = synthProgress;
+        document.getElementById('player-time-cur').textContent = `0:${String(Math.floor(synthProgress * 0.3)).padStart(2, '0')}`;
+        document.getElementById('player-time-dur').textContent = '0:30';
+        if (synthProgress >= 100) stopAudio();
+      };
+
+      tick();
+      synthInterval = setInterval(tick, 900);
+    }
+
+    function togglePlayPause() {
+      if (!currentTrack) {
+        if (appData.psalmody[0]) playHymn(appData.psalmody[0].id);
+        return;
+      }
+      if (currentTrack.audioUrl) {
+        if (audioEl.paused) {
+          audioEl.play();
+          isPlaying = true;
+        } else {
+          audioEl.pause();
+          isPlaying = false;
+        }
+      } else {
+        if (isPlaying) {
+          clearInterval(synthInterval);
+          isPlaying = false;
+        } else {
+          startSynthMelody(currentTrack);
+        }
+      }
+      updateAudioUI();
+    }
+
+    function stopAudio() {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      clearInterval(synthInterval);
+      isPlaying = false;
+      updateAudioUI();
+    }
+
+    function seekAudio(val) {
+      if (currentTrack && currentTrack.audioUrl && audioEl.duration) {
+        audioEl.currentTime = (val / 100) * audioEl.duration;
+      } else {
+        synthProgress = Number(val);
+      }
+    }
+
+    audioEl.addEventListener('timeupdate', () => {
+      if (audioEl.duration) {
+        document.getElementById('player-seek').value = (audioEl.currentTime / audioEl.duration) * 100;
+        const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+        document.getElementById('player-time-cur').textContent = fmt(audioEl.currentTime);
+        document.getElementById('player-time-dur').textContent = fmt(audioEl.duration);
+      }
+    });
+
+    audioEl.addEventListener('ended', () => {
+      isPlaying = false;
+      updateAudioUI();
+    });
+
+    function updateAudioUI() {
+      document.getElementById('player-play-btn').innerHTML = `<i class="fa-solid ${isPlaying ? 'fa-pause' : 'fa-play'}"></i>`;
+      const disc = document.getElementById('player-disc');
+      if (isPlaying) disc.classList.add('animate-spin');
+      else disc.classList.remove('animate-spin');
+      if (currentAppMode === 'user') renderUserPsalmody();
+    }
+
+    window.onload = function () {
+      renderUserApp();
+    };
+  </script>
+</body>
+</html>
